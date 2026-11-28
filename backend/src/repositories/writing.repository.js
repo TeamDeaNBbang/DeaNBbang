@@ -4,6 +4,7 @@ const detailColumns = `
     id, title, author_id, content, photo_url AS photoUrl,
     product_name AS productName, product_url AS productUrl, total_price AS totalPrice,
     target_participant_count AS targetCount, recruitment_status AS recruitmentStatus,
+    pickup_location AS pickupLocation, deadline_date AS deadlineDate,
     (SELECT COUNT(*) FROM writing_participants p WHERE p.writing_id = writings.id) AS participantCount
 `;
 
@@ -31,41 +32,58 @@ function countVisibleWritings(db) {
 }
 
 function findWritingById(db, writingId) {
-    return db.prepare(`
+    const writing = db.prepare(`
         SELECT ${detailColumns}
         FROM writings
         WHERE id = ? AND deleted_at IS NULL
     `).get(writingId);
+    if (!writing) return undefined;
+    const photos = db.prepare('SELECT photo_url AS url FROM writing_photos WHERE writing_id = ? ORDER BY position').all(writingId);
+    return { ...writing, photoUrls: photos.length ? photos.map(photo => photo.url) : writing.photoUrl ? [writing.photoUrl] : [] };
+}
+
+function replacePhotos(db, writingId, photoUrls) {
+    db.prepare('DELETE FROM writing_photos WHERE writing_id = ?').run(writingId);
+    const insert = db.prepare('INSERT INTO writing_photos(writing_id, position, photo_url) VALUES (?, ?, ?)');
+    photoUrls.forEach((url, position) => insert.run(writingId, position, url));
 }
 
 function createWriting(db, {
-    title, author_id, content, photoUrl, productName, productUrl,
-    totalPrice, targetCount
+    title, author_id, content, photoUrl, photoUrls, productName, productUrl,
+    totalPrice, targetCount, pickupLocation, deadlineDate
 }) {
     return runInTransaction(db, () => {
         const createdAt = Date.now();
         const { lastInsertRowid } = db.prepare(`
             INSERT INTO writings (
                 title, author_id, content, photo_url, product_name, product_url,
-                total_price, target_participant_count, created_at
+                total_price, target_participant_count, created_at, pickup_location, deadline_date
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        `).run(title, author_id, content, photoUrl, productName, productUrl, totalPrice, targetCount, createdAt);
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `).run(title, author_id, content, photoUrls?.[0] ?? photoUrl, productName, productUrl, totalPrice, targetCount, createdAt, pickupLocation ?? null, deadlineDate ?? null);
+
+        replacePhotos(db, lastInsertRowid, photoUrls ?? [photoUrl]);
 
         addParticipant(db, lastInsertRowid, author_id, createdAt);
         return lastInsertRowid;
     });
 }
 
-function updateWritingFields(db, { writingId, author_id, title, content, photoUrl }) {
-    return db.prepare(`
+function updateWritingFields(db, { writingId, author_id, title, content, photoUrl, photoUrls, pickupLocation, deadlineDate }) {
+    return runInTransaction(db, () => {
+        const result = db.prepare(`
         UPDATE writings
         SET title = COALESCE(?, title),
             content = COALESCE(?, content),
-            photo_url = COALESCE(?, photo_url)
+            photo_url = COALESCE(?, photo_url),
+            pickup_location = COALESCE(?, pickup_location),
+            deadline_date = COALESCE(?, deadline_date)
         WHERE id = ? AND author_id = ? AND deleted_at IS NULL
-        RETURNING ${detailColumns}
-    `).get(title ?? null, content ?? null, photoUrl ?? null, writingId, author_id);
+        `).run(title ?? null, content ?? null, photoUrls?.[0] ?? photoUrl ?? null, pickupLocation ?? null, deadlineDate ?? null, writingId, author_id);
+        if (!result.changes) return undefined;
+        if (photoUrls || photoUrl) replacePhotos(db, writingId, photoUrls ?? [photoUrl]);
+        return findWritingById(db, writingId);
+    });
 }
 
 function markRecruitmentClosed(db, writingId) {

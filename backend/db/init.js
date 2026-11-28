@@ -28,6 +28,12 @@ function initializeDatabase(db) {
         if (!columns.has('target_participant_count')) {
             db.exec('ALTER TABLE writings ADD COLUMN target_participant_count INTEGER');
         }
+        if (!columns.has('pickup_location')) {
+            db.exec('ALTER TABLE writings ADD COLUMN pickup_location TEXT');
+        }
+        if (!columns.has('deadline_date')) {
+            db.exec('ALTER TABLE writings ADD COLUMN deadline_date TEXT');
+        }
         if (!columns.has('recruitment_status')) {
             db.exec(`
                 ALTER TABLE writings ADD COLUMN recruitment_status TEXT NOT NULL DEFAULT 'OPEN'
