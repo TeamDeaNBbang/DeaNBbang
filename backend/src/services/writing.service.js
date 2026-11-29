@@ -148,13 +148,14 @@ function updateWriting({ writingId, author_id, body }) {
     const existing = findWritingById(db, writingId);
     if (!existing) return { code: 'POST_NOT_FOUND' };
     if (existing.author_id !== author_id) return { code: 'POST_ACCESS_DENIED' };
+    if (existing.recruitmentStatus === 'CLOSED') return { code: 'WRITING_LOCKED' };
 
     const validation = validateWriting(body, true);
     if (validation.code) return validation;
     if (!Object.keys(validation.values).length) return { writing: withWritingDetails(existing, author_id) };
 
     const writing = updateWritingFields(db, { ...validation.values, writingId, author_id });
-    if (!writing) return { code: 'POST_NOT_FOUND' };
+    if (!writing) return { code: findWritingById(db, writingId)?.recruitmentStatus === 'CLOSED' ? 'WRITING_LOCKED' : 'POST_NOT_FOUND' };
     return { writing: withWritingDetails(writing, author_id) };
 }
 
@@ -199,7 +200,8 @@ function deleteWriting(writingId, userId) {
     const writing = findWritingById(db, writingId);
     if (!writing) return { code: 'POST_NOT_FOUND' };
     if (writing.author_id !== userId) return { code: 'POST_ACCESS_DENIED' };
-    if (!markWritingDeleted(db, writingId, userId)) return { code: 'POST_NOT_FOUND' };
+    if (writing.recruitmentStatus === 'CLOSED') return { code: 'WRITING_LOCKED' };
+    if (!markWritingDeleted(db, writingId, userId)) return { code: findWritingById(db, writingId)?.recruitmentStatus === 'CLOSED' ? 'WRITING_LOCKED' : 'POST_NOT_FOUND' };
     return {};
 }
 

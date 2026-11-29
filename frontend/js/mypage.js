@@ -55,11 +55,12 @@ function render() {
         metadata.append(people, price);
         info.append(title, text('p', post.content || '함께하는 학교 공동구매'), metadata);
         const actions = text('div', '', 'row-actions');
+        const canEdit = selected === 'written' && post.recruitmentStatus !== 'CLOSED';
         const edit = text('a', '');
-        edit.href = selected === 'written' ? '/html/create.html?edit=' + post.id : writingPath(post.id);
-        edit.append(icon(selected === 'written' ? 'edit' : 'arrow'), document.createTextNode(selected === 'written' ? '수정' : '상세 보기'));
+        edit.href = canEdit ? '/html/create.html?edit=' + post.id : writingPath(post.id);
+        edit.append(icon(canEdit ? 'edit' : 'arrow'), document.createTextNode(canEdit ? '수정' : '상세 보기'));
         actions.append(edit);
-        if (selected === 'written') {
+        if (canEdit) {
             const remove = text('button', '', 'danger');
             remove.type = 'button';
             remove.append(icon('trash'), document.createTextNode('삭제'));

@@ -85,6 +85,17 @@ test('multiple photos and pickup details preserve legacy posts, ownership and at
     assert.deepEqual(preserved.photoUrls, reordered);
     db.exec('DROP TRIGGER reject_second_photo');
 
+    assert.equal((await request('POST', '/writing/close', { writingId: detail.id }, owner)).status, 204);
+    const closed = (await request('GET', endpoint)).body;
+    for (const body of [{ title: 'Changed after close' }, { photoUrls: [photos[0]] }, { pickupLocation: 'Changed after close' }, {}]) {
+        const blocked = await request('PATCH', endpoint, body, owner);
+        assert.equal(blocked.status, 409);
+        assert.equal(blocked.body.code, 'WRITING_LOCKED');
+    }
+    assert.equal((await request('DELETE', endpoint, undefined, owner)).body.code, 'WRITING_LOCKED');
+    assert.equal(updateWritingFields(db, { writingId: detail.id, author_id: 1, title: 'Repository bypass' }), undefined);
+    assert.deepEqual((await request('GET', endpoint)).body, closed);
+
     const legacy = await request('POST', '/writing', { ...valid, photoUrls: undefined, photoUrl: '/legacy.png', pickupLocation: undefined, deadlineDate: undefined }, owner);
     assert.equal(legacy.status, 201);
     const legacyEndpoint = '/writing/' + legacy.body.writingId;

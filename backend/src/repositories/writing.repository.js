@@ -78,7 +78,7 @@ function updateWritingFields(db, { writingId, author_id, title, content, photoUr
             photo_url = COALESCE(?, photo_url),
             pickup_location = COALESCE(?, pickup_location),
             deadline_date = COALESCE(?, deadline_date)
-        WHERE id = ? AND author_id = ? AND deleted_at IS NULL
+        WHERE id = ? AND author_id = ? AND deleted_at IS NULL AND recruitment_status = 'OPEN'
         `).run(title ?? null, content ?? null, photoUrls?.[0] ?? photoUrl ?? null, pickupLocation ?? null, deadlineDate ?? null, writingId, author_id);
         if (!result.changes) return undefined;
         if (photoUrls || photoUrl) replacePhotos(db, writingId, photoUrls ?? [photoUrl]);
@@ -94,7 +94,7 @@ function markRecruitmentClosed(db, writingId) {
 function markWritingDeleted(db, writingId, userId) {
     return db.prepare(`
         UPDATE writings SET deleted_at = ?, deleted_by = ?
-        WHERE id = ? AND author_id = ? AND deleted_at IS NULL
+        WHERE id = ? AND author_id = ? AND deleted_at IS NULL AND recruitment_status = 'OPEN'
     `).run(Date.now(), userId, writingId, userId).changes;
 }
 

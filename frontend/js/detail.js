@@ -52,12 +52,13 @@ function renderActions() {
     const validPurchase = post.totalPrice > 0 && post.targetCount >= 2;
     const full = validPurchase && post.participantCount >= post.targetCount;
     const edit = get('edit-link');
-    get('owner-actions').hidden = !owner;
-    edit.hidden = !owner;
+    get('owner-actions').hidden = !owner || closed;
+    get('closed-notice').hidden = !owner || !closed;
+    edit.hidden = !owner || closed;
     edit.href = '/html/create.html?edit=' + writingId;
     edit.setAttribute('aria-disabled', String(pending));
     closeButton.hidden = !owner || closed;
-    deleteButton.hidden = !owner;
+    deleteButton.hidden = !owner || closed;
     closeButton.disabled = pending;
     deleteButton.disabled = pending;
     reportButton.disabled = pending;
@@ -117,6 +118,7 @@ async function runAction(action, success) {
     } catch (error) {
         status.textContent = error.message;
         if (error.status === 404) panel.hidden = true;
+        if (error.code === 'WRITING_LOCKED') post.recruitmentStatus = 'CLOSED';
     } finally {
         pending = false;
         renderActions();
@@ -133,7 +135,7 @@ participation.addEventListener('click', () => {
 });
 
 closeButton.addEventListener('click', () => {
-    if (!window.confirm('이 글의 모집을 마감할까요?')) return;
+    if (!window.confirm('이 글의 모집을 마감할까요?\n\n마감 후에는 글을 수정하거나 삭제할 수 없습니다.')) return;
     runAction(async () => {
         await api('/api/writing/close', 'POST', { writingId });
         await loadDetails();

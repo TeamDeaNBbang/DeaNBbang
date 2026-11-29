@@ -288,7 +288,12 @@ test('writing API requires title, content and photo on creation and supports par
 
     assert.equal((await request('DELETE', endpoint)).status, 401);
     assert.equal((await request('DELETE', endpoint, undefined, other)).status, 403);
-    assert.equal((await request('DELETE', endpoint, undefined, author)).status, 204);
+    assert.equal((await request('DELETE', endpoint, undefined, author)).body.code, 'WRITING_LOCKED');
+    assert.equal((await request('PATCH', endpoint, { title: 'Changed after closing' }, author)).body.code, 'WRITING_LOCKED');
+    assert.deepEqual((await request('GET', endpoint)).body, closed);
+    // Moderators can still remove a reported closed post through the administrator API.
+    db.prepare("UPDATE users SET role = 'ADMIN' WHERE id = 1").run();
+    assert.equal((await request('DELETE', '/admin/' + id, { reason: 'Moderation test cleanup' }, author)).status, 204);
     assert.equal((await request('DELETE', endpoint, undefined, author)).status, 404);
     assert.equal((await request('GET', endpoint)).status, 404);
     assert.equal((await request('POST', '/writing/close', { writingId: id }, author)).status, 404);

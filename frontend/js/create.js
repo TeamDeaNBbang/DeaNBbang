@@ -98,6 +98,8 @@ async function initialize() {
         if (!/^[1-9]\d*$/.test(editingId)) throw new Error('글 번호가 올바르지 않아요.');
         original = await api('/api/writing/' + editingId);
         if (original.author_id !== user.id) throw new Error('작성자만 글을 수정할 수 있어요.');
+        get('cancel-link').href = writingPath(editingId);
+        if (original.recruitmentStatus === 'CLOSED') throw new Error('마감한 글은 수정하거나 삭제할 수 없습니다.');
         document.title = '모집 글 수정 | 대N';
         get('form-title').textContent = get('breadcrumb-title').textContent = '모집 글 수정';
         get('cancel-link').href = writingPath(editingId);

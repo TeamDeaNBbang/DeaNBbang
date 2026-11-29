@@ -15,6 +15,7 @@ const writingErrors = {
     ALREADY_JOINED: [409, '이미 참가한 공동구매입니다.'],
     CAPACITY_EXCEEDED: [409, '모집 정원이 다 찼습니다.'],
     RECRUITMENT_CLOSED: [409, '참가와 탈퇴가 가능한 모집 상태가 아닙니다.'],
+    WRITING_LOCKED: [409, '마감한 글은 수정하거나 삭제할 수 없습니다.'],
     OWNER_CANNOT_LEAVE: [403, '작성자는 탈퇴할 수 없습니다.'],
     ALREADY_REPORTED: [409, '이미 신고한 글입니다.']
 };

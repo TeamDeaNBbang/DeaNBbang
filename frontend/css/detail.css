@@ -41,7 +41,7 @@ a { color: inherit; text-decoration: none; }
 }
 .detail-gallery, .detail-info { min-width: 0; }
 .detail-main-image { overflow: hidden; border-radius: 12px; background: #f2f6eb; }
-.detail-main-image img { display: block; width: 100%; aspect-ratio: 1.25; object-fit: cover; }
+.detail-main-image img { display: block; width: 100%; aspect-ratio: 1.25; object-fit: contain; }
 #no-photo { display: grid; place-items: center; min-height: 320px; color: #8c9b82; }
 
 .detail-status { display: inline-flex; padding: 5px 12px; border-radius: 30px; background: #77a460; color: #fff; font-size: 11px; font-weight: 700; }
@@ -140,10 +140,12 @@ a { color: inherit; text-decoration: none; }
 .detail-thumbnails { display: flex; gap: 9px; margin-top: 12px; flex-wrap: wrap; }
 .detail-thumbnails button { display: block; width: 57px; height: 57px; border: 1px solid #dce6d4; border-radius: 9px; padding: 3px; background: #fff; cursor: pointer; }
 .detail-thumbnails button[aria-pressed=true] { border-color: #6a9c52; box-shadow: 0 0 0 1px #6a9c52; }
-.detail-thumbnails img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 5px; }
+.detail-thumbnails img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 5px; }
 .detail-logistics { margin: 0 0 18px; padding: 13px 15px; border-radius: 10px; background: #f7faf1; font-size: 11px; }
 .detail-logistics > div { display: grid; grid-template-columns: 100px minmax(0,1fr); gap: 10px; }
 .detail-logistics > div + div { margin-top: 9px; }
 .detail-logistics dt { color: #829174; }
 .detail-logistics dd { margin: 0; color: #506b41; overflow-wrap: anywhere; white-space: pre-wrap; }
 .detail-logistics small { display: block; color: #96a28c; font-size: 10px; margin-top: 2px; }
+
+.detail-notice { color: #8a9580; font-size: 12px; margin: -8px 0 24px; text-align: right; }
