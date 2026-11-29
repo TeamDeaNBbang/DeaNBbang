@@ -59,12 +59,6 @@
 .auth-landscape > span { position: absolute; width: 680px; height: 235px; bottom: -120px; border-radius: 58% 42% 0 0; background: #e7f1d7; opacity: .5; transform: rotate(8deg); left: -170px; }
 .auth-landscape > span:nth-child(2) { left: auto; right: -170px; width: 630px; height: 260px; background: #e1efd7; transform: rotate(-13deg); }
 .auth-landscape > span:nth-child(3) { bottom: -190px; left: 25%; width: 850px; height: 250px; background: #eff5dc; transform: rotate(-7deg); }
-.auth-illustration { position: absolute; right: max(24px,calc((100% - 1400px)/2)); bottom: 80px; width: 290px; pointer-events: none; z-index: 0; }
-.auth-illustration img { display: block; width: 100%; height: auto; object-fit: contain; }
-.auth-illustration > p { margin: 0 0 15px 45px; color: #8ca46a; font-size: 17px; line-height: 1.8; transform: rotate(-8deg); }
-.signup-page .auth-illustration { right: auto; left: max(20px,calc((100% - 1400px)/2)); bottom: 150px; }
 .auth-footer { max-width: 1200px; padding: 22px 28px; }
-@media(max-width:1180px) { .auth-illustration { width: 210px; right: 10px; bottom: 85px; opacity: .85; } .signup-page .auth-illustration { width: 200px; left: -15px; opacity: .7; } }
-@media(max-width:1000px) { .auth-illustration { display: none; } }
 @media(max-width:800px) { .auth-main { padding-top: 32px; } .auth-wordmark { font-size: 54px; } .auth-intro h1 { font-size: 25px; } .auth-intro > p { font-size: 12px; } }
 @media(max-width:560px) { .auth-main { padding: 28px 16px 40px; } .auth-wordmark { font-size: 48px; margin-bottom: 13px; } .auth-intro { margin-bottom: 22px; } .auth-intro h1 { font-size: 23px; } .auth-intro > p { font-size: 11px; } .auth-card-body { padding: 23px 22px; } .auth-tabs a { font-size: 14px; padding: 15px 12px; } .card-intro { font-size: 10px; margin-bottom: 20px; } .auth-field { margin-bottom: 18px; } .auth-field > label { font-size: 11px; } .auth-field input { font-size: 12px; } .auth-submit { min-height: 46px; font-size: 14px; } .signup-page .auth-main { padding-top: 26px; } .signup-row { display: block; } .signup-row > label { padding-top: 0; } .email-verification { padding: 14px 12px; } .verification-button { min-width: 86px; padding: 8px 9px; font-size: 9px; } .verification-heading { gap: 8px; } .verification-heading h2 { font-size: 11px; } .verification-state { font-size: 8px; } .auth-footer { padding-left: 4px; padding-right: 4px; } }
