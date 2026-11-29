@@ -1,62 +1,75 @@
 <!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>모집 글 작성 | 대N</title>
-  <link rel="stylesheet" href="/css/create.css">
-  <link rel="stylesheet" href="/css/writing.css">
-  <script type="module" src="/js/main-session.js"></script>
-  <script type="module" src="/js/create.js"></script>
+  <link rel="stylesheet" href="/css/community.css"><link rel="stylesheet" href="/css/create.css">
+  <script type="module" src="/js/main-session.js"></script><script type="module" src="/js/create.js"></script>
 </head>
-<body>
-  <header class="site-nav">
-    <a href="/" class="Logo">대N</a>
-    <nav aria-label="서비스 메뉴">
-      <a href="/html/create.html" class="Write">글쓰기</a>
-      <a id="my-page-link" href="/html/Mypage.html" hidden>마이페이지</a>
-      <a id="admin-link" href="/html/admin.html" hidden>신고 관리</a>
-      <a id="login-link" href="/html/login.html">로그인</a>
-      <button id="logout-button" type="button" hidden>로그아웃</button>
-    </nav>
-    <span id="session-status" class="visually-hidden" role="status"></span>
-  </header>
-  <main class="main">
-    <h1 id="form-title">모집 글 작성</h1>
-    <p id="form-message" class="form-message" role="status"></p>
-    <form id="create-form">
-      <fieldset id="writing-fields" disabled>
-        <ul id="inputlist">
-          <li><div class="input-group">
-            <label for="product-image">상품 사진</label>
-            <input id="product-image" name="photo" type="file" accept="image/png,image/jpeg,image/webp" required>
-            <img id="image-preview" alt="상품 사진 미리보기" hidden>
-          </div></li>
-          <li><div class="input-group">
-            <label for="title">제목</label><input id="title" name="title" required>
-          </div></li>
-          <li data-purchase-field><div class="input-group">
-            <label for="product-name">상품명</label><input id="product-name" name="productName" required>
-          </div></li>
-          <li data-purchase-field><div class="input-group">
-            <label for="product-url">원본 상품 링크</label><input type="url" id="product-url" name="productUrl" required>
-          </div></li>
-          <li data-purchase-field><div class="input-group">
-            <label for="total-price">총 구매 금액 (원)</label><input type="number" id="total-price" name="totalPrice" min="1" step="1" required>
-          </div></li>
-          <li data-purchase-field><div class="input-group">
-            <label for="target-count">목표 인원 (작성자 포함)</label><input type="number" id="target-count" name="targetCount" min="2" step="1" required>
-          </div></li>
-          <li><div class="input-group">
-            <label for="content">상세 설명</label><textarea id="content" name="content" required></textarea>
-          </div></li>
-        </ul>
-      </fieldset>
-      <div id="button" class="page-actions">
-        <a id="cancel-link" href="/">취소</a>
-        <button type="submit" class="submit-bttn" disabled>등록하기</button>
+<body><header class="site-header"><div class="header-inner">
+  <a class="brand" href="/" aria-label="대N 홈">대N</a>
+  <nav class="main-nav" aria-label="서비스 메뉴">
+    <a href="/html/MainPage.html">모집 게시판</a>
+    <a id="my-page-link" href="/html/Mypage.html"  hidden>마이페이지</a>
+    <a id="admin-link" href="/html/admin.html"  hidden>신고 관리</a>
+  </nav>
+  <form class="header-search" action="/html/MainPage.html" role="search">
+    <label class="visually-hidden" for="header-search">공동구매 글 제목 검색</label>
+    <input id="header-search" name="q" type="search" placeholder="공동구매 글을 검색해 보세요" autocomplete="off">
+    <button aria-label="검색" type="submit"><svg class="icon" aria-hidden="true"><use href="/image/ui-icons.svg#search"></use></svg></button>
+  </form>
+  <div class="header-actions">
+    <a id="login-link" href="/html/login.html">로그인</a>
+    <a id="account-link" class="account-link" href="/html/Mypage.html" aria-label="마이페이지로 이동" hidden>
+      <span class="mini-avatar"><svg class="icon" aria-hidden="true"><use href="/image/ui-icons.svg#user"></use></svg></span><span data-viewer-name>내 계정</span>
+    </a>
+    <a href="/html/create.html" class="primary"><svg class="icon" aria-hidden="true"><use href="/image/ui-icons.svg#edit"></use></svg><span>모집 글 작성</span></a>
+  </div>
+  <span id="session-status" class="visually-hidden" role="status"></span>
+</div></header>
+<main class="page-container create-page">
+  <nav class="breadcrumbs" aria-label="현재 위치"><a href="/html/MainPage.html">‹ &nbsp; 모집 게시판</a><span aria-hidden="true">›</span><span id="breadcrumb-title" aria-current="page">모집 글 작성</span></nav>
+  <div class="page-title create-title"><div><h1 id="form-title">모집 글 작성</h1><p>함께 구매하면 더 저렴하게! 학교 친구들과 필요한 물건을 함께 구매해 보세요.</p></div></div>
+  <p id="form-message" class="status-message" role="status"></p>
+  <form id="create-form" class="create-panel panel">
+    <div class="create-layout">
+    <fieldset id="writing-fields" disabled>
+      <legend class="visually-hidden">공동구매 정보 입력</legend>
+      <div class="form-row upload-row">
+        <label class="field-title" for="product-image">상품 이미지 <span class="required-mark" aria-hidden="true">*</span></label>
+        <div class="field-control">
+          <div class="upload-zone" id="upload-zone">
+            <input id="product-image" class="visually-hidden" name="photo" type="file" accept="image/png,image/jpeg,image/webp" multiple aria-describedby="image-help image-error">
+            <img id="image-preview" class="upload-preview" alt="선택한 상품 사진 미리보기" hidden><div class="upload-placeholder"><svg class="icon" aria-hidden="true"><use href="/image/ui-icons.svg#image"></use></svg><p>이미지를 업로드해 주세요.</p><span>JPG, PNG, WebP · 사진당 최대 5MB</span></div>
+            <button type="button" id="select-images" class="image-select"><span aria-hidden="true">＋</span> 이미지 선택</button>
+            <p id="image-help" class="upload-help">상품이 잘 보이도록 선명한 이미지를 올려 주세요.<br>최대 5장까지 등록할 수 있어요. 첫 번째 사진이 대표 이미지가 돼요.</p>
+          </div>
+          <div class="image-list-bar"><div id="image-list" class="image-list" aria-label="선택한 상품 이미지"></div><span id="image-count">0 / 5</span></div>
+          <p id="image-error" class="field-error" role="status"></p>
+        </div>
       </div>
-    </form>
-  </main>
-</body>
-</html>
+      <div class="form-row"><label class="field-title" for="title">제목 <span class="required-mark" aria-hidden="true">*</span></label><div class="field-control"><input id="title" name="title" required maxlength="50" placeholder="예) 닭가슴살 공동구매해요!"><p class="character-count"><span id="title-count">0</span> / 50</p></div></div>
+      <div class="purchase-inputs">
+        <div>
+          <div class="form-row"><label class="field-title" for="total-price">총 구매 금액 <span class="required-mark" aria-hidden="true">*</span></label><div class="field-control"><div class="unit-input"><input id="total-price" name="totalPrice" type="number" min="1" step="1" required placeholder="예) 40000"><span>원</span></div><p class="field-help">함께 구매할 상품의 총금액을 입력해 주세요.</p></div></div>
+          <div class="form-row"><label class="field-title" for="target-count">목표 인원 <span class="required-mark" aria-hidden="true">*</span></label><div class="field-control"><div class="unit-input"><input id="target-count" name="targetCount" type="number" min="2" step="1" required placeholder="예) 4"><span>명</span></div><p class="field-help">작성자를 포함한 전체 인원이에요. (최소 2명)</p></div></div>
+        </div>
+        <section class="estimate-box" aria-label="목표 달성 시 예상 금액"><h2>1인당 예상 금액 <span class="info-dot" aria-hidden="true">i</span></h2><output id="expected-price" for="total-price target-count" aria-live="polite">—<small>원</small></output><p>총금액과 목표 인원을 입력하면<br>자동으로 계산돼요.</p></section>
+      </div>
+      <div class="form-row"><label class="field-title" for="content">상세 설명 <span class="required-mark" aria-hidden="true">*</span></label><div class="field-control"><textarea id="content" name="content" rows="4" required maxlength="500" placeholder="상품 정보, 구매 이유, 나눔 방법 등을 자세히 적어 주세요.&#10;예) 브랜드, 용량, 맛, 유통기한, 나눔 방식 등을 자유롭게 작성해 주세요."></textarea><p class="character-count"><span id="content-count">0</span> / 500</p></div></div>
+      <div class="form-row"><label class="field-title" for="pickup-location">거래 / 수령 장소 <span class="required-mark" aria-hidden="true">*</span></label><div class="field-control"><input id="pickup-location" name="pickupLocation" maxlength="200" required placeholder="예) 학생회관 앞, 도서관 1층, 기숙사 입구"><p class="field-help">함께 구매한 상품을 받을 장소를 입력해 주세요.</p></div></div>
+      <div class="form-row"><label class="field-title" for="deadline-date">마감 예정일 <span class="required-mark" aria-hidden="true">*</span></label><div class="field-control date-control"><input id="deadline-date" name="deadlineDate" type="date" required><p class="field-help">친구들에게 안내할 날짜예요. 모집 종료는 작성자가 직접 마감해 주세요.</p></div></div>
+      <div class="product-fields"><h2>구매할 상품 정보</h2><p>참가하는 친구들이 원본 상품을 확인할 수 있도록 입력해 주세요.</p>
+        <div class="form-row"><label class="field-title" for="product-name">상품명 <span class="required-mark" aria-hidden="true">*</span></label><div class="field-control"><input id="product-name" name="productName" required placeholder="예) 닭가슴살 100g 20팩"></div></div>
+        <div class="form-row"><label class="field-title" for="product-url">원본 상품 링크 <span class="required-mark" aria-hidden="true">*</span></label><div class="field-control"><input id="product-url" name="productUrl" type="url" required placeholder="https://"><p id="edit-purchase-note" class="field-help" hidden>상품 정보·총금액·목표 인원은 등록 후 변경할 수 없어요.</p></div></div>
+      </div>
+    </fieldset>
+    <aside class="create-guidance" aria-label="공동구매 작성 안내">
+      <section class="guidance-card"><h2><span class="guidance-symbol" aria-hidden="true">i</span> 꼭 확인해 주세요!</h2><p>모두가 안전하고 즐겁게 이용할 수 있도록, 학교에서 허용하는 물품만 등록해 주세요.</p><div class="guidance-white"><h3><svg class="icon" aria-hidden="true"><use href="/image/ui-icons.svg#alert"></use></svg> 등록하지 말아 주세요</h3><ul><li>주류와 담배·전자담배</li><li>의약품 등 판매가 제한된 물품</li><li>그 밖에 학교에서 구매를 제한한 물품</li></ul></div><p>부적절한 게시글은 관리자 검토 후 삭제될 수 있어요.</p></section>
+      <section class="guidance-card"><h2><svg class="icon" aria-hidden="true"><use href="/image/ui-icons.svg#document"></use></svg> 작성 시 유의사항</h2><ul><li>실제 구매할 수 있는 상품을 등록해 주세요.</li><li>가격과 수량, 상품 정보를 정확하게 적어 주세요.</li><li>서로 배려하는 표현을 사용해 주세요.</li><li>수령 장소와 나눔 방법을 미리 안내해 주세요.</li></ul></section>
+    </aside></div>
+    <div class="create-form-actions"><a id="cancel-link" class="cancel-button" href="/html/MainPage.html">취소</a><button type="submit" id="submit-writing" disabled>등록하기</button></div>
+  </form>
+</main>
+<footer class="site-footer"><a class="brand" href="/">대N</a><span>같이 사는 즐거움, 더 큰 혜택</span><small>TOGETHER IS BETTER.</small></footer>
+</body></html>

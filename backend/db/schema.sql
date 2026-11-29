@@ -24,6 +24,8 @@ CREATE TABLE IF NOT EXISTS writings (
     product_url TEXT,
     total_price INTEGER,
     target_participant_count INTEGER,
+    pickup_location TEXT,
+    deadline_date TEXT,
     recruitment_status TEXT NOT NULL DEFAULT 'OPEN' CHECK (recruitment_status IN ('OPEN', 'CLOSED')),
     created_at INTEGER,
     deleted_at INTEGER,
@@ -36,6 +38,13 @@ CREATE TABLE IF NOT EXISTS writing_participants (
     user_id INTEGER NOT NULL REFERENCES users(id),
     joined_at INTEGER NOT NULL,
     PRIMARY KEY (writing_id, user_id)
+);
+
+CREATE TABLE IF NOT EXISTS writing_photos (
+    writing_id INTEGER NOT NULL REFERENCES writings(id),
+    position INTEGER NOT NULL CHECK (position BETWEEN 0 AND 4),
+    photo_url TEXT NOT NULL,
+    PRIMARY KEY (writing_id, position)
 );
 
 CREATE TABLE IF NOT EXISTS reports (

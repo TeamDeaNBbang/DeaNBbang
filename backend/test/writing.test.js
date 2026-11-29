@@ -60,7 +60,7 @@ test('database initialization preserves older posts and can run again', t => {
     assert.deepEqual({ ...findWritingById(db, 3) }, {
         id: 3, title: 'Older post', author_id: 1, content: null, photoUrl: null,
         productName: null, productUrl: null, totalPrice: null, targetCount: null,
-        recruitmentStatus: 'OPEN', participantCount: 1
+        recruitmentStatus: 'OPEN', participantCount: 1, photoUrls: [], pickupLocation: null, deadlineDate: null
     });
 
     assert.ok(Number.isSafeInteger(db.prepare('SELECT joined_at FROM writing_participants WHERE writing_id = 3').get().joined_at));
@@ -175,7 +175,7 @@ test('writing API requires title, content and photo on creation and supports par
     const id = created.body.writingId;
     const endpoint = '/writing/' + id;
     const expected = {
-        id, ...validFields, photoUrl, author_id: 1, recruitmentStatus: 'OPEN', participantCount: 1,
+        id, ...validFields, photoUrl, photoUrls: [photoUrl], pickupLocation: null, deadlineDate: null, author_id: 1, recruitmentStatus: 'OPEN', participantCount: 1,
         pricePerPerson: 10001, expectedPricePerPerson: 5001, isJoined: false
     };
     const joinedAt = db.prepare('SELECT joined_at FROM writing_participants WHERE writing_id = ? AND user_id = 1').get(id).joined_at;
@@ -206,7 +206,7 @@ test('writing API requires title, content and photo on creation and supports par
     const replacement = '/images/replacement.png';
     const changedPhoto = await request('PATCH', endpoint, { photoUrl: replacement }, author);
     assert.equal(changedPhoto.status, 200);
-    assert.deepEqual(changedPhoto.body, { ...expected, content, photoUrl: replacement, isJoined: true });
+    assert.deepEqual(changedPhoto.body, { ...expected, content, photoUrl: replacement, photoUrls: [replacement], isJoined: true });
     assert.deepEqual((await request('GET', '/writing')).body, [{ id, title: validFields.title, photoUrl: replacement }]);
 
     const third = await login('third@example.test');
@@ -288,7 +288,12 @@ test('writing API requires title, content and photo on creation and supports par
 
     assert.equal((await request('DELETE', endpoint)).status, 401);
     assert.equal((await request('DELETE', endpoint, undefined, other)).status, 403);
-    assert.equal((await request('DELETE', endpoint, undefined, author)).status, 204);
+    assert.equal((await request('DELETE', endpoint, undefined, author)).body.code, 'WRITING_LOCKED');
+    assert.equal((await request('PATCH', endpoint, { title: 'Changed after closing' }, author)).body.code, 'WRITING_LOCKED');
+    assert.deepEqual((await request('GET', endpoint)).body, closed);
+    // Moderators can still remove a reported closed post through the administrator API.
+    db.prepare("UPDATE users SET role = 'ADMIN' WHERE id = 1").run();
+    assert.equal((await request('DELETE', '/admin/' + id, { reason: 'Moderation test cleanup' }, author)).status, 204);
     assert.equal((await request('DELETE', endpoint, undefined, author)).status, 404);
     assert.equal((await request('GET', endpoint)).status, 404);
     assert.equal((await request('POST', '/writing/close', { writingId: id }, author)).status, 404);

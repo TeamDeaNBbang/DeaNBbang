@@ -97,6 +97,17 @@ npm.cmd run dev
 
 ## 명세
 
+### 공동구매 글의 사진·수령 정보
+
+- `POST /api/writing`, `PATCH /api/writing/:id`는 `photoUrls`에 사진 주소를 1~5개 받습니다. 첫 번째가 대표 사진입니다.
+- 파일은 기존 `POST /api/writing/photo`에 한 장씩 올리고, 응답의 `photoUrl`을 위 배열에 담습니다. 사진당 최대 5MB이며 JPG·PNG·WebP를 지원합니다.
+- `pickupLocation`은 1~200자의 거래·수령 장소, `deadlineDate`는 한국 시간 기준 오늘 이후의 `YYYY-MM-DD` 형식 마감 예정일입니다.
+- 새 작성 화면은 장소·예정일을 필수로 입력받습니다. 기존 클라이언트를 위해 API에서 이 두 필드를 생략하는 요청과 단일 `photoUrl` 요청도 유지합니다.
+- 상세 응답에서 `photoUrls`, `pickupLocation`, `deadlineDate`를 확인할 수 있습니다. 기존 글은 사진 한 장을 그대로 반환하며 장소·예정일은 `null`입니다.
+- 예정일만으로 자동 종료하지 않습니다. 모집 종료는 기존과 같이 작성자의 `POST /api/writing/close`로 처리합니다.
+- 작성자가 모집을 마감하면 자신의 글을 수정·삭제할 수 없습니다(`409 WRITING_LOCKED`). 신고 글의 관리자 삭제는 관리자 API에서 계속 처리할 수 있습니다.
+- 서버 시작 시 기존 DB를 보존하면서 필요한 열과 사진 테이블을 추가합니다.
+
 - [프로젝트 노션](https://app.notion.com/p/N-3f19394648e380c1ac53c71bbf2b61d3)
 - [기능 명세서](https://app.notion.com/p/3f19394648e3801fbfefc21665350b62)
 - [API 명세서](https://app.notion.com/p/3f99394648e380c4b5f4e6e54a020fc8)
