@@ -1,4 +1,5 @@
 import { initializeAuthPage } from './auth-navigation.js';
+import { api } from './writing-api.js';
 
 const returnTo = initializeAuthPage();
 const loginForm = document.querySelector('#login-form');
@@ -13,26 +14,15 @@ loginForm.addEventListener('submit', async event => {
     loginStatus.dataset.kind = '';
 
     try {
-        const response = await fetch(loginForm.action, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                email: fields.get('email'),
-                password: fields.get('password'),
-            }),
+        await api(loginForm.action, 'POST', {
+            email: fields.get('email'),
+            password: fields.get('password'),
         });
-
-        if (response.ok) {
-            window.location.assign(returnTo);
-            return;
-        }
-
-        loginStatus.textContent = response.status === 401
+        window.location.assign(returnTo);
+    } catch (error) {
+        loginStatus.textContent = error.status === 401
             ? '이메일 또는 비밀번호를 확인해 주세요.'
-            : '로그인에 실패했어요. 잠시 후 다시 시도해 주세요.';
-        loginStatus.dataset.kind = 'error';
-    } catch {
-        loginStatus.textContent = '서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.';
+            : error.message;
         loginStatus.dataset.kind = 'error';
     } finally {
         submitButton.disabled = false;

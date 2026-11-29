@@ -7,10 +7,14 @@ function errorHandler(error, req, res, next) {
         });
     }
     if (error.type === 'entity.too.large') {
+        if (req.method === 'POST' && req.originalUrl.split('?')[0] === '/api/writing/photo') {
+            return res.status(413).json({ code: 'PHOTO_TOO_LARGE', message: '사진은 5MB까지 올릴 수 있습니다.' });
+        }
         return res.status(413).json({ code: 'PAYLOAD_TOO_LARGE', message: '요청 본문이 너무 큽니다.' });
     }
-    console.error('요청 처리 실패', { code: error.code || 'INTERNAL_ERROR' });
-    return res.status(500).json({ code: 'INTERNAL_ERROR', message: '요청을 처리하지 못했습니다.' });
+    const code = req.originalUrl.startsWith('/api/admin/') ? 'INTERNAL_SERVER_ERROR' : 'INTERNAL_ERROR';
+    console.error('요청 처리 실패', { code: error.code || code });
+    return res.status(500).json({ code, message: '요청을 처리하지 못했습니다.' });
 }
 
 module.exports = errorHandler;

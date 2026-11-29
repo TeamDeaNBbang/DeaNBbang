@@ -147,21 +147,8 @@ async function postWritingPhoto(req, res) {
     return res.status(201).json({ photoUrl: result.photoUrl });
 }
 
-function writingBodyError(error, req, res, next) {
-    if (error.type === 'entity.parse.failed') {
-        return sendWritingError(res, {
-            code: 'VALIDATION_ERROR',
-            fieldErrors: { body: '올바른 JSON을 보내 주세요.' }
-        });
-    }
-    if (req.method === 'POST' && req.path === '/photo' && error.type === 'entity.too.large') {
-        return sendWritingError(res, { code: 'PHOTO_TOO_LARGE' });
-    }
-    return next(error);
-}
-
 module.exports = {
     listWritings, getWritingDetail, postWriting, patchWriting, postWritingPhoto, postWritingJoin, postWritingLeave,
-    requireWritingLogin, readWritingId, writingBodyError, deleteWritingByOwner, postWritingReport, getMyWritingList,
+    requireWritingLogin, readWritingId, deleteWritingByOwner, postWritingReport, getMyWritingList,
     postWritingClose, listMainWritings, getMyPageInfo
 };

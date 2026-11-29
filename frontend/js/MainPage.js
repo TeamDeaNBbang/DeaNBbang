@@ -1,5 +1,5 @@
-import { api } from './writing-api.js';
-import { allWritings, recruitment, renderCards } from './community-ui.js';
+import { allPages } from './writing-api.js';
+import { recruitment, renderCards } from './community-ui.js';
 
 const get = id => document.getElementById(id);
 const pageSize = 9;
@@ -7,9 +7,7 @@ const search = get('header-search');
 let writings = [];
 let page = 0;
 let filter = 'all';
-let renderId = 0;
 let loadId = 0;
-const details = new Map();
 search.value = new URLSearchParams(location.search).get('q') || '';
 
 function matches(writing) {
@@ -18,8 +16,7 @@ function matches(writing) {
     return statusMatches && writing.title.toLocaleLowerCase().includes(search.value.trim().toLocaleLowerCase());
 }
 
-async function render() {
-    const requestId = ++renderId;
+function render() {
     const filtered = writings.filter(matches).sort((a, b) => get('listing-sort').value === 'price'
         ? (a.expectedPricePerPerson ?? Infinity) - (b.expectedPricePerPerson ?? Infinity) || b.id - a.id
         : (b.createdAt || b.id) - (a.createdAt || a.id));
@@ -35,11 +32,6 @@ async function render() {
     get('previous-page').disabled = page === 0;
     get('next-page').disabled = page + 1 >= pages;
     get('page-number').textContent = (page + 1) + ' / ' + pages;
-    const enriched = await Promise.all(visible.map(async writing => {
-        if (!details.has(writing.id)) details.set(writing.id, api('/api/writing/' + writing.id).catch(() => null));
-        return { ...writing, ...await details.get(writing.id) };
-    }));
-    if (requestId === renderId) renderCards(get('post-grid'), enriched);
 }
 
 for (const button of document.querySelectorAll('[data-filter]')) button.addEventListener('click', () => {
@@ -64,12 +56,11 @@ search.addEventListener('search', () => { page = 0; render(); });
 async function load() {
     const requestId = ++loadId;
     try {
-        const latest = await allWritings();
+        const latest = await allPages('/api/other/main');
         if (requestId !== loadId) return;
         writings = latest;
-        details.clear();
         get('listing-status').classList.remove('error-box');
-        await render();
+        render();
     } catch (error) {
         if (requestId !== loadId) return;
         get('listing-status').textContent = error.message;

@@ -1,4 +1,4 @@
-import { api, won, writingPath } from './writing-api.js';
+import { won, writingPath } from './writing-api.js';
 
 export function text(tag, value, className) {
     const node = document.createElement(tag);
@@ -24,19 +24,6 @@ export function badge(writing) {
 
 export function participantLabel(writing) {
     return (writing.participantCount ?? 0) + (writing.targetCount ? ' / ' + writing.targetCount : '') + '명';
-}
-
-export async function allWritings() {
-    const writings = [];
-    let page = 0;
-    let response;
-    do {
-        response = await api('/api/other/main?page=' + page + '&size=100');
-        writings.push(...response.items);
-        if (response.hasNext && !response.items.length) throw new Error('목록을 다시 불러와 주세요.');
-        page++;
-    } while (response.hasNext);
-    return writings;
 }
 
 export function renderCards(container, writings) {
