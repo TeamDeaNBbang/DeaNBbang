@@ -1,5 +1,5 @@
 import { api, writingPath } from './writing-api.js';
-import { dateLabel, icon, text } from './community-ui.js';
+import { dateLabel, text } from './community-ui.js';
 
 const get = id => document.getElementById(id);
 const pageSize = 6;
@@ -32,7 +32,7 @@ function renderDetails(report) {
     summary.append(text('h3', report.title), text('p', '작성자 ' + report.authorName, 'profile-meta'), text('p', report.content, 'reported-content'));
     const link = text('a', '', 'post-detail-link');
     link.href = writingPath(report.writingId);
-    link.append(document.createTextNode('게시글 상세 보기'), icon('arrow'));
+    link.append(document.createTextNode('게시글 상세 보기'));
     summary.append(link);
     container.append(photo, summary);
     get('opinion-count').textContent = '(총 ' + report.reportCount + '건)';

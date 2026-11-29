@@ -51,9 +51,6 @@ a { color: inherit; text-decoration: none; }
 .detail-info h1 { margin: 14px 0 6px; font-size: 26px; line-height: 1.45; font-weight: 800; letter-spacing: -.055em; overflow-wrap: anywhere; }
 #product-name { margin: 0 0 16px; color: #7a8772; font-size: 13px; overflow-wrap: anywhere; }
 .detail-description { margin: 20px 0; color: #6b7863; font-size: 13px; line-height: 1.85; }
-
-.detail-icon { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.external-icon { transform: rotate(-45deg); }
 .detail-button {
   display: inline-flex;
   align-items: center;
@@ -121,7 +118,6 @@ a { color: inherit; text-decoration: none; }
   .detail-actions { align-items: flex-start; gap: 10px; }
   .owner-actions { gap: 6px; }
   .detail-button { padding: 8px 11px; font-size: 11px; min-height: 37px; gap: 5px; }
-  .detail-button .detail-icon { width: 14px; height: 14px; }
 }
 @media (max-width: 420px) {
   .site-nav nav { gap: 11px; }
