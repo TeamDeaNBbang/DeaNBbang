@@ -19,17 +19,13 @@ function listAccusedWritings(req, res) {
     return res.json(admin.listReports(page, size));
 }
 
-function deleteWithReason(req, res, rawReason) {
-    const reason = typeof rawReason === 'string' ? rawReason.trim() : '';
-    if (!reason || reason.length > 1000) {
-        return res.status(400).json({
-            code: 'VALIDATION_ERROR', message: '요청 값을 확인해 주세요.',
-            fieldErrors: { reason: '삭제 사유를 1자 이상 1,000자 이하로 입력해 주세요.' }
-        });
-    }
+function deleteWithReason(req, res, reason) {
     const result = admin.deleteWriting(res.locals.writingId, req.user.id, { reason });
     if (result.code) {
-        return res.status(404).json({ code: 'POST_NOT_FOUND', message: '글을 찾을 수 없습니다.' });
+        const invalid = result.code === 'VALIDATION_ERROR';
+        return res.status(invalid ? 400 : 404).json({
+            ...result, message: invalid ? '요청 값을 확인해 주세요.' : '글을 찾을 수 없습니다.'
+        });
     }
     return res.status(204).end();
 }
@@ -43,16 +39,4 @@ function deleteAccusedWriting(req, res) {
     return deleteWithReason(req, res, reason);
 }
 
-function handleError(error, req, res, next) {
-    if (res.headersSent) return next(error);
-    if (error.type === 'entity.parse.failed') {
-        return res.status(400).json({ code: 'VALIDATION_ERROR', message: '요청 값을 확인해 주세요.', fieldErrors: { body: '올바른 JSON을 보내 주세요.' } });
-    }
-    if (error.type === 'entity.too.large') {
-        return res.status(413).json({ code: 'PAYLOAD_TOO_LARGE', message: '요청 본문이 너무 큽니다.' });
-    }
-    console.error('Administrator request failed', { code: error.code || 'INTERNAL_SERVER_ERROR' });
-    return res.status(500).json({ code: 'INTERNAL_SERVER_ERROR', message: '요청을 처리하지 못했습니다.' });
-}
-
-module.exports = { listReports, listAccusedWritings, deleteWriting, deleteAccusedWriting, handleError };
+module.exports = { listReports, listAccusedWritings, deleteWriting, deleteAccusedWriting };

@@ -231,7 +231,12 @@ test('writing API requires title, content and photo on creation and supports par
     assert.equal(full.pricePerPerson, 5001);
     assert.equal(full.isJoined, true);
 
-    const listItem = { id, title: validFields.title, photoUrl: replacement };
+    const createdAt = db.prepare('SELECT created_at FROM writings WHERE id = ?').get(id).created_at;
+    const listItem = {
+        id, title: validFields.title, content, photoUrl: replacement, createdAt,
+        totalPrice: 10001, targetCount: 2, recruitmentStatus: 'OPEN',
+        participantCount: 2, pricePerPerson: 5001, expectedPricePerPerson: 5001
+    };
     assert.equal((await request('GET', '/writing/me')).status, 401);
     assert.deepEqual((await request('GET', '/writing/me', undefined, author)).body, {
         written: [listItem], joined: [listItem]
@@ -246,12 +251,8 @@ test('writing API requires title, content and photo on creation and supports par
     });
     const main = await request('GET', '/other/main');
     assert.equal(main.status, 200);
-    const createdAt = db.prepare('SELECT created_at FROM writings WHERE id = ?').get(id).created_at;
     assert.deepEqual(main.body, {
-        items: [{
-            ...listItem, createdAt, totalPrice: 10001, targetCount: 2, recruitmentStatus: 'OPEN',
-            participantCount: 2, pricePerPerson: 5001, expectedPricePerPerson: 5001
-        }],
+        items: [listItem],
         page: 0, size: 20, totalElements: 1, hasNext: false
     });
     assert.equal((await request('POST', '/writing/join', { writingId: id }, winner)).body.code, 'ALREADY_JOINED');
@@ -318,6 +319,7 @@ test('writing API requires title, content and photo on creation and supports par
     assert.equal(firstPage.items[0].id, otherId);
     const lastPage = (await request('GET', '/other/main?page=1&size=1')).body;
     assert.equal(lastPage.items[0].id, olderId);
+    assert.equal(lastPage.items[0].content, 'Older details');
     assert.equal(lastPage.hasNext, false);
     assert.equal(lastPage.items[0].pricePerPerson, null);
     assert.equal(lastPage.items[0].expectedPricePerPerson, null);

@@ -232,8 +232,8 @@ function getMyPage(userId) {
 
 function getMyWritings(userId) {
     return {
-        written: findWrittenByUser(db, userId),
-        joined: findJoinedByUser(db, userId)
+        written: findWrittenByUser(db, userId).map(withEstimatedPrices),
+        joined: findJoinedByUser(db, userId).map(withEstimatedPrices)
     };
 }
 

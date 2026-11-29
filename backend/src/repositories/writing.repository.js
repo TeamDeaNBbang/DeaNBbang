@@ -1,5 +1,12 @@
 const { runInTransaction } = require('../../db/transaction');
 
+const summaryColumns = `
+    w.id, w.title, w.content, w.photo_url AS photoUrl, w.created_at AS createdAt,
+    w.total_price AS totalPrice, w.target_participant_count AS targetCount,
+    w.recruitment_status AS recruitmentStatus,
+    (SELECT COUNT(*) FROM writing_participants p WHERE p.writing_id = w.id) AS participantCount
+`;
+
 const detailColumns = `
     id, title, author_id, content, photo_url AS photoUrl,
     product_name AS productName, product_url AS productUrl, total_price AS totalPrice,
@@ -17,12 +24,9 @@ function findAllWritings(db) {
 
 function findMainWritings(db, { size, offset }) {
     return db.prepare(`
-        SELECT id, title, photo_url AS photoUrl, created_at AS createdAt,
-               total_price AS totalPrice, target_participant_count AS targetCount,
-               recruitment_status AS recruitmentStatus,
-               (SELECT COUNT(*) FROM writing_participants p WHERE p.writing_id = writings.id) AS participantCount
-        FROM writings WHERE deleted_at IS NULL
-        ORDER BY created_at DESC, id DESC
+        SELECT ${summaryColumns}
+        FROM writings w WHERE w.deleted_at IS NULL
+        ORDER BY w.created_at DESC, w.id DESC
         LIMIT ? OFFSET ?
     `).all(size, offset);
 }
@@ -116,19 +120,19 @@ function removeParticipant(db, writingId, userId) {
 
 function findWrittenByUser(db, userId) {
     return db.prepare(`
-        SELECT id, title, photo_url AS photoUrl
-        FROM writings
-        WHERE author_id = ? AND deleted_at IS NULL
-        ORDER BY id DESC
+        SELECT ${summaryColumns}
+        FROM writings w
+        WHERE w.author_id = ? AND w.deleted_at IS NULL
+        ORDER BY w.id DESC
     `).all(userId);
 }
 
 function findJoinedByUser(db, userId) {
     return db.prepare(`
-        SELECT w.id, w.title, w.photo_url AS photoUrl
-        FROM writing_participants p
-        JOIN writings w ON w.id = p.writing_id
-        WHERE p.user_id = ? AND w.deleted_at IS NULL
+        SELECT ${summaryColumns}
+        FROM writings w
+        JOIN writing_participants joined ON joined.writing_id = w.id
+        WHERE joined.user_id = ? AND w.deleted_at IS NULL
         ORDER BY w.id DESC
     `).all(userId);
 }
