@@ -81,3 +81,14 @@
 @media(max-width:640px) { .create-panel { padding: 18px 15px; } .create-title { min-height: 112px; }  .create-title p { font-size: 11px; } .create-title h1 { font-size: 26px; } .form-row { grid-template-columns: minmax(0,1fr); gap: 7px; margin-bottom: 18px; } .field-title { padding: 0; font-size: 12px; } .purchase-inputs { grid-template-columns: minmax(0,1fr); gap: 0; } .estimate-box { margin: 0 0 20px; } .create-guidance { grid-template-columns: minmax(0,1fr); } .upload-zone { padding: 16px 12px; gap: 12px; } .upload-placeholder { flex-basis: 100%; } .image-select { margin: auto; } .upload-help { font-size: 9px; } .image-list { gap: 6px; } .empty-image-slot { width: 37px; height: 37px; } .image-tile { width: 39px; height: 39px; } .create-form-actions > a, .create-form-actions > button { min-width: 0; flex: 1; padding: 10px 20px; } }
 
 .unit-input:focus-within { border-color: #a6b29d; }
+
+.create-title { min-height: 155px; }
+.create-title > .basket-art { width: 230px; height: 173px; right: 12px; bottom: -4px; }
+@media(max-width:800px) {
+  .create-title { min-height: 145px; }
+  .create-title > .basket-art { width: 175px; height: 131px; right: -3px; bottom: 2px; }
+}
+@media(max-width:480px) {
+  .create-title { min-height: 140px; }
+  .create-title > .basket-art { width: 135px; height: 101px; right: -10px; bottom: 5px; }
+}
