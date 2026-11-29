@@ -1,3 +1,4 @@
+// 인증 서비스: 이메일 인증, 비밀번호 비교, 회원가입 조건 등 실제 인증 규칙을 처리한다.
 const { createHmac, randomBytes, randomInt, scrypt, timingSafeEqual } = require('node:crypto');
 const { promisify } = require('node:util');
 const users = require('../repositories/user.repository');
@@ -24,10 +25,12 @@ function validEmail(email) {
     return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
+// 인증 코드를 이메일과 함께 해시로 만들어 DB에는 코드 원문 대신 이 값을 저장한다.
 function codeHashFor(email, code) {
     return createHmac('sha256', verificationSecret).update(email + '\n' + code).digest('hex');
 }
 
+// 입력한 비밀번호를 DB에 저장된 솔트로 계산한 뒤 저장된 해시와 비교한다.
 async function authenticate({ email, password }) {
     if (typeof email !== 'string' || !email.trim() ||
         typeof password !== 'string' || !password || password.length > 256) {
@@ -47,6 +50,7 @@ async function authenticate({ email, password }) {
     return { id: user.id, username: user.username, role: user.role };
 }
 
+// 6자리 코드를 만들고 만료 시각을 저장한다. 메일 발송이 실패하면 해당 코드를 취소한다.
 async function issueVerification(body) {
     const email = normalizeEmail(body.email);
     if (!validEmail(email)) return { status: 400, code: 'VALIDATION_ERROR' };
@@ -71,6 +75,7 @@ async function issueVerification(body) {
     return { status: 204 };
 }
 
+// 코드 일치 여부와 만료 시각을 확인하고, 가입에 사용할 인증 결과를 반환한다.
 function verifyEmail(body) {
     const email = normalizeEmail(body.email);
     const { code } = body;
@@ -98,6 +103,7 @@ function verifyEmail(body) {
     };
 }
 
+// DB의 인증 기록과 현재 브라우저 세션의 인증 결과가 같은 이메일과 코드인지 확인한다.
 function signupEligibility(email, verification) {
     if (users.findByEmail(email)) return { status: 409, code: 'EMAIL_ALREADY_EXISTS' };
     const record = verifications.findByEmail(email);
@@ -110,6 +116,7 @@ function signupEligibility(email, verification) {
     return { record };
 }
 
+// 비밀번호 해시를 만든 뒤 사용자 생성과 사용한 인증 코드 삭제를 같은 트랜잭션에서 처리한다.
 async function signup(body, verification) {
     const email = normalizeEmail(body.email);
     const username = typeof body.username === 'string' ? body.username.trim() : '';
@@ -130,6 +137,7 @@ async function signup(body, verification) {
 
     db.exec('BEGIN IMMEDIATE');
     try {
+        // 해시 계산을 기다리는 사이 가입 상태가 바뀔 수 있어 저장 직전에 다시 확인한다.
         const current = signupEligibility(email, verification);
         if (current.code) {
             db.exec('ROLLBACK');

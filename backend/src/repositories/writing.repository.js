@@ -1,5 +1,7 @@
+// 게시글 저장소: 글, 참가자, 사진을 SQL로 읽고 저장한다. 삭제된 글은 조회에서 제외한다.
 const { runInTransaction } = require('../../db/transaction');
 
+// 메인과 마이페이지에서 공통으로 필요한 조회 항목을 재사용한다.
 const summaryColumns = `
     w.id, w.title, w.content, w.photo_url AS photoUrl, w.created_at AS createdAt,
     w.total_price AS totalPrice, w.target_participant_count AS targetCount,
@@ -35,6 +37,7 @@ function countVisibleWritings(db) {
     return db.prepare('SELECT COUNT(*) AS count FROM writings WHERE deleted_at IS NULL').get().count;
 }
 
+// 사진은 등록 순서대로 읽는다. 이전 형식의 글은 대표 사진 한 장을 사진 목록으로 반환한다.
 function findWritingById(db, writingId) {
     const writing = db.prepare(`
         SELECT ${detailColumns}
@@ -52,6 +55,7 @@ function replacePhotos(db, writingId, photoUrls) {
     photoUrls.forEach((url, position) => insert.run(writingId, position, url));
 }
 
+// 글과 사진을 저장하고 작성자도 첫 참가자로 등록한다. 중간에 실패하면 전체를 되돌린다.
 function createWriting(db, {
     title, author_id, content, photoUrl, photoUrls, productName, productUrl,
     totalPrice, targetCount, pickupLocation, deadlineDate
@@ -73,6 +77,7 @@ function createWriting(db, {
     });
 }
 
+// 전달된 항목만 갱신하고, 새 사진 목록이 전달됐을 때만 사진을 교체한다.
 function updateWritingFields(db, { writingId, author_id, title, content, photoUrl, photoUrls, pickupLocation, deadlineDate }) {
     return runInTransaction(db, () => {
         const result = db.prepare(`

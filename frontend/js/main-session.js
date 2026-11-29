@@ -1,3 +1,4 @@
+// 공통 헤더: 로그인 상태에 따라 이름과 메뉴를 표시하고, 글쓰기 이동과 로그아웃을 처리한다.
 import { api, viewer } from './writing-api.js';
 import { authPath } from './auth-navigation.js';
 
@@ -10,6 +11,7 @@ const sessionAccount = document.querySelector('.session-account');
 let retryButton;
 if (loginLink) loginLink.href = authPath('login', new URLSearchParams(location.search).get('next') || location.pathname + location.search);
 
+// 비로그인 사용자가 글쓰기를 누르면 로그인 화면으로 보내고 돌아올 주소도 기억한다.
 document.addEventListener('click', async event => {
     const link = event.target.closest('a[href]');
     if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || link.target === '_blank') return;
@@ -23,6 +25,7 @@ document.addEventListener('click', async event => {
     } catch (error) { if (status) status.textContent = error.message; }
 });
 
+// 계정 확인이 끝난 뒤 이름이나 로그인 버튼을 표시해 화면 이동 중 로그인 버튼이 먼저 보이지 않게 한다.
 async function displaySession() {
     sessionAccount?.setAttribute('aria-busy', 'true');
     if (retryButton) retryButton.hidden = true;

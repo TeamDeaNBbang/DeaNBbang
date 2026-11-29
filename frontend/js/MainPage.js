@@ -1,3 +1,4 @@
+// 메인 화면: 목록 데이터를 받은 뒤 검색, 모집 상태 필터, 정렬과 화면 페이지 나누기를 처리한다.
 import { allPages } from './writing-api.js';
 import { recruitment, renderCards } from './community-ui.js';
 
@@ -16,6 +17,7 @@ function matches(writing) {
     return statusMatches && writing.title.toLocaleLowerCase().includes(search.value.trim().toLocaleLowerCase());
 }
 
+// 이미 받은 목록을 검색/정렬한 뒤 현재 페이지에 해당하는 글만 표시한다. 여기서는 서버 요청을 하지 않는다.
 function render() {
     const filtered = writings.filter(matches).sort((a, b) => get('listing-sort').value === 'price'
         ? (a.expectedPricePerPerson ?? Infinity) - (b.expectedPricePerPerson ?? Infinity) || b.id - a.id
@@ -53,6 +55,7 @@ search.form.addEventListener('submit', event => {
     render();
 });
 search.addEventListener('search', () => { page = 0; render(); });
+// 목록을 새로 받는다. 여러 요청이 겹치면 가장 최근 요청의 결과만 화면에 반영한다.
 async function load() {
     const requestId = ++loadId;
     try {

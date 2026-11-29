@@ -1,3 +1,4 @@
+// 상세 화면: 글과 사진을 표시하고 참가/취소, 신고, 작성자의 수정/마감/삭제 버튼을 연결한다.
 import { api, viewer, won } from './writing-api.js';
 import { recruitment, text } from './community-ui.js';
 import { authPath } from './auth-navigation.js';
@@ -47,6 +48,7 @@ function renderPhotos() {
     image.alt = post.title + ' · 1번 사진';
 }
 
+// 작성자 여부, 참가 여부, 정원과 마감 상태에 따라 사용할 수 있는 버튼을 정한다.
 function renderActions() {
     const owner = user?.id === post.author_id;
     const closed = post.recruitmentStatus === 'CLOSED';
@@ -73,6 +75,7 @@ function renderActions() {
     else participation.textContent = '참가하기';
 }
 
+// 최신 글 정보를 받아 사진, 인원, 금액, 거래 장소와 버튼 상태를 함께 갱신한다.
 async function loadDetails() {
     post = await api(endpoint);
     document.title = post.title + ' | 대N';
@@ -108,6 +111,7 @@ function signIn() {
     return false;
 }
 
+// 참가/취소, 신고, 마감, 삭제 처리 중에는 중복 클릭을 막고 성공 또는 실패 메시지를 표시한다.
 async function runAction(action, success) {
     if (pending) return;
     pending = true;

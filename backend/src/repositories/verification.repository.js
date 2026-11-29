@@ -1,3 +1,4 @@
+// 이메일 인증 저장소: 인증 코드의 해시, 만료 시각, 확인 시각을 DB에서 관리한다.
 const db = require('../config/db');
 
 function saveVerification({ email, codeHash, expiresAt }) {

@@ -1,5 +1,7 @@
+// 메일 대기열 저장소: 보낼 작업을 확보하고 발송 완료 또는 재시도 시각을 기록한다.
 const db = require('../config/db');
 
+// 아직 발송하지 않은 작업 하나를 예약해 여러 작업자가 같은 메일을 동시에 보내지 않게 한다.
 function claimNext() {
     const now = Date.now();
     // Reserve one delivery before sending; another worker skips the reservation.
@@ -21,6 +23,7 @@ function markSent(id, attempt) {
         .run(Date.now(), id, attempt);
 }
 
+// 실패 횟수가 늘수록 다음 발송까지 기다리는 시간을 늘린다.
 function scheduleRetry(id, attempt) {
     const delay = 60000 * (2 ** (attempt - 1));
     db.prepare('UPDATE deletion_notifications SET next_attempt_at = ? WHERE id = ? AND attempts = ? AND sent_at IS NULL')

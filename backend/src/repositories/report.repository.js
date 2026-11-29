@@ -1,3 +1,4 @@
+// 신고 저장소: 중복 신고 없이 저장하고, 커서 방식의 신고 목록을 조회한다.
 function createReport(db, { writingId, reporterId, reason }) {
     return db.prepare(`
         INSERT INTO reports (writing_id, reporter_id, reason, created_at)

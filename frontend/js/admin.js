@@ -1,3 +1,4 @@
+// 신고 관리 화면: 신고된 글을 검색하고 상세 신고 내용과 삭제 사유 입력 기능을 제공한다.
 import { api, allPages, writingPath } from './writing-api.js';
 import { dateLabel, text } from './community-ui.js';
 
@@ -17,6 +18,7 @@ function setBusy(value) {
     get('reports-next').disabled = value || !loaded || page + 1 >= pageCount;
 }
 
+// 선택한 글의 내용과 신고 사유를 표시하고, 이전에 입력한 삭제 사유는 비운다.
 function renderDetails(report) {
     selectedId = report?.writingId ?? null;
     get('report-detail').hidden = !report;
@@ -88,6 +90,7 @@ function render() {
     renderDetails(visible.find(report => report.writingId === selectedId) || visible[0]);
 }
 
+// 공통 목록 함수를 이용해 신고된 글을 모두 받은 뒤 필터와 상세 화면을 갱신한다.
 async function loadReports() {
     setBusy(true);
     get('status').classList.remove('error-box');
@@ -129,6 +132,7 @@ get('refresh').addEventListener('click', () => { if (!busy) loadReports(); });
 get('reports-previous').addEventListener('click', () => { page--; render(); });
 get('reports-next').addEventListener('click', () => { page++; render(); });
 get('delete-reason').addEventListener('input', () => get('delete-reason').setCustomValidity(''));
+// 작성자에게 전달할 삭제 사유를 입력받아 관리자 삭제 API로 보낸다.
 get('delete-form').addEventListener('submit', async event => {
     event.preventDefault();
     if (busy || !selectedId) return;

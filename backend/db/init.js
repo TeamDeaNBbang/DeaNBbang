@@ -1,3 +1,4 @@
+// DB 초기화: 테이블을 준비하고 기존 데이터는 유지하면서 새 기능에 필요한 열과 테이블을 추가한다.
 const { readFileSync } = require('node:fs');
 const path = require('node:path');
 

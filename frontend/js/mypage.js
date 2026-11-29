@@ -1,3 +1,4 @@
+// 마이페이지: 서버에서 내 활동을 한 번에 받아 작성한 글과 참가한 글을 표시한다.
 import { api, won, writingPath } from './writing-api.js';
 import { badge, dateLabel, participantLabel, text } from './community-ui.js';
 
@@ -8,6 +9,7 @@ let filter = 'all';
 let busy = false;
 const status = get('mypage-status');
 
+// 작성한 글/참가한 글과 모집 상태를 선택해 표시한다. 필터나 정렬 변경은 받은 데이터로 처리한다.
 function render() {
     get('username').textContent = data.user.username;
     get('user-role').textContent = data.user.role === 'ADMIN' ? '대N 관리자' : '대N 공동구매 멤버';
@@ -64,6 +66,7 @@ function render() {
     }
 }
 
+// 프로필, 작성한 글, 참가한 글을 한 번에 받으므로 전체 공개 목록이나 글별 상세를 다시 조회하지 않는다.
 async function load() {
     data = await api('/api/other/mypage');
     get('my-dashboard').hidden = false;
