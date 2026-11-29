@@ -1,4 +1,6 @@
+/* JS가 hidden 속성을 바꾸면 다른 display 스타일보다 우선해서 화면에서 숨긴다. */
 [hidden] { display: none !important; }
+/* 상세 화면에서 사용하는 간단한 상단 메뉴 배치다. */
 .site-nav {
   display: flex;
   align-items: center;
@@ -30,6 +32,7 @@ button:disabled { cursor: default; opacity: .62; }
   white-space: nowrap;
 }
 .writing-status { color: #49624d; min-height: 1.4em; }
+/* 신고 사유 입력 영역과 다른 상세 요소 사이의 간격을 확보한다. */
 #report-form { margin: 18px 0; }
 #report-form label, #report-form textarea { display: block; width: 100%; }
 #report-form textarea { margin: 6px 0; }

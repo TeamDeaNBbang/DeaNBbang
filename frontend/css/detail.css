@@ -29,6 +29,7 @@ a { color: inherit; text-decoration: none; }
 .detail-back { display: inline-flex; color: #6b7b61; font-size: 12px; }
 .writing-status { font-size: 13px; margin: 14px 0; }
 .writing-status:empty { min-height: 0; margin: 18px 0; }
+/* 상품 사진과 설명을 두 열로 배치하는 상세 화면의 기본 레이아웃이다. */
 .detail-main {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
@@ -41,6 +42,7 @@ a { color: inherit; text-decoration: none; }
 }
 .detail-gallery, .detail-info { min-width: 0; }
 .detail-main-image { overflow: hidden; border-radius: 12px; background: #f2f6eb; }
+/* 사진 비율을 유지하면서 전체가 보이도록 contain을 사용한다. */
 .detail-main-image img { display: block; width: 100%; aspect-ratio: 1.25; object-fit: contain; }
 #no-photo { display: grid; place-items: center; min-height: 320px; color: #8c9b82; }
 
@@ -77,6 +79,7 @@ a { color: inherit; text-decoration: none; }
 /* 같은 높이의 카드 안에서 긴 설명은 어절 단위로 줄바꿈. */
 .detail-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 22px 0 18px; }
 .detail-stat { min-width: 0; padding: 13px 10px; border: 1px solid #e3ebdc; border-radius: 11px; background: #fbfcf8; text-align: center; }
+/* 통계 제목의 글자 크기와 높이를 맞춰 긴 문구도 여러 칸에서 균형 있게 보이도록 한다. */
 .detail-stat dt { display: flex; align-items: center; justify-content: center; min-height: 34px; margin: 0 0 8px; color: #74816a; font-size: 11px; line-height: 1.55; font-weight: 400; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
 .detail-stat dd { margin: 0; line-height: 1.5; }
 .detail-stat strong { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
@@ -86,6 +89,7 @@ a { color: inherit; text-decoration: none; }
 .detail-join-btn:hover:not(:disabled) { background: #417a3b; }
 
 /* 신고는 왼쪽, 작성자 메뉴는 하나의 묶음으로 오른쪽에 배치. */
+/* 신고 버튼과 작성자 버튼 묶음을 양쪽으로 나누어 배치한다. */
 .detail-actions { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 18px 0 24px; }
 .owner-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 9px; margin-left: auto; }
 .detail-report { color: #87917e; border-color: #dce4d6; }

@@ -3,14 +3,18 @@ import { api, allPages, writingPath } from './writing-api.js';
 import { dateLabel, text } from './community-ui.js';
 
 const get = id => document.getElementById(id);
+// 관리자 목록 한 화면에는 글 6개를 표시하며 서버 목록의 페이지 크기와는 다르다.
 const pageSize = 6;
 let reports = [];
 let page = 0;
+// 현재 상세 영역에서 보고 있는 글 번호다. 선택한 글이 없을 때는 null이다.
 let selectedId = null;
 let busy = false;
 let pageCount = 0;
+// 아직 조회하지 못했거나 조회가 실패한 상태를 실제 신고 0건인 상태와 구분한다.
 let loaded = false;
 
+// 서버 처리 중에는 검색/삭제/페이지 버튼을 잠그고 끝나면 조회 상태에 맞춰 다시 활성화한다.
 function setBusy(value) {
     busy = value;
     for (const control of document.querySelectorAll('.admin-controls input,.admin-controls select,.admin-controls button,#delete-form button')) control.disabled = value || (!loaded && control.id !== 'refresh');
@@ -23,6 +27,7 @@ function renderDetails(report) {
     selectedId = report?.writingId ?? null;
     get('report-detail').hidden = !report;
     for (const row of get('reports').children) row.classList.toggle('selected', Number(row.dataset.writingId) === selectedId);
+    // 대상 글이 없으면 상세 패널을 숨기는 것까지만 처리하고 속성에 접근하지 않는다.
     if (!report) return;
     get('selected-report-meta').textContent = '게시글 #' + report.writingId + ' · 신고 ' + report.reportCount + '건';
     const container = get('reported-post');
@@ -38,12 +43,14 @@ function renderDetails(report) {
     container.append(photo, summary);
     get('opinion-count').textContent = '(총 ' + report.reportCount + '건)';
     get('report-opinions').replaceChildren();
+    // 같은 글에 달린 여러 신고를 순회해 사유, 신고자와 신고 시각을 표시한다.
     for (const opinion of report.reports) {
         const item = text('li', opinion.reason);
         item.append(text('div', opinion.reporterName + ' · ' + dateLabel(opinion.createdAt), 'profile-meta'));
         get('report-opinions').append(item);
     }
     get('delete-reason').value = '';
+    // 이전 입력 오류가 남아 새 글의 삭제 사유 입력을 막지 않도록 브라우저 검사 메시지를 비운다.
     get('delete-reason').setCustomValidity('');
 }
 
@@ -51,6 +58,7 @@ function render() {
     if (!loaded) return;
     const query = get('report-search').value.trim().toLocaleLowerCase();
     const reason = get('report-reason-filter').value;
+    // 글 제목/작성자 검색과 신고 사유 조건을 동시에 적용한 뒤 선택한 기준으로 정렬한다.
     const filtered = reports.filter(report => (report.title + ' ' + report.authorName).toLocaleLowerCase().includes(query)
         && (reason === 'all' || report.reports.some(opinion => opinion.reason === reason)))
         .sort((a, b) => get('report-sort').value === 'reports' ? b.reportCount - a.reportCount || b.latestReportAt - a.latestReportAt : b.latestReportAt - a.latestReportAt);
@@ -58,6 +66,7 @@ function render() {
     pageCount = pages;
     page = Math.max(0, Math.min(page, pages - 1));
     const visible = filtered.slice(page * pageSize, (page + 1) * pageSize);
+    // 신고된 글 수, 신고 총건수, 한 글의 최다 신고 수는 서로 다른 통계다.
     get('reported-post-count').textContent = reports.length + '개';
     get('total-report-count').textContent = reports.reduce((total, report) => total + report.reportCount, 0) + '건';
     get('max-report-count').textContent = Math.max(0, ...reports.map(report => report.reportCount)) + '건';
@@ -84,6 +93,7 @@ function render() {
         view.setAttribute('aria-label', report.title + ' 신고 상세 보기');
         actions.append(view);
         row.append(text('td', '#' + String(report.writingId).padStart(4, '0')), title, reasonCell, text('td', report.authorName), text('td', report.reportCount + '건'), text('td', dateLabel(report.latestReportAt)), state, actions);
+        // 행을 누르면 서버 요청을 반복하지 않고 이미 받은 신고 정보로 상세 영역을 바꾼다.
         row.addEventListener('click', () => renderDetails(report));
         get('reports').append(row);
     }
@@ -98,6 +108,7 @@ async function loadReports() {
     try {
         reports = await allPages('/api/admin/accuse');
         loaded = true;
+        // 새로고침할 때도 기존 신고 사유 선택이 새 목록에 존재하면 선택 상태를 유지한다.
         const previousReason = get('report-reason-filter').value;
         const options = [new Option('전체 사유', 'all')];
         for (const reason of new Set(reports.flatMap(report => report.reports.map(opinion => opinion.reason)))) options.push(new Option(reason, reason));
@@ -107,6 +118,7 @@ async function loadReports() {
         render();
         return true;
     } catch (error) {
+        // 조회가 실패하면 이전 목록과 통계를 비워 오래된 결과를 현재 결과처럼 보여 주지 않는다.
         loaded = false;
         reports = [];
         selectedId = null;
@@ -139,6 +151,7 @@ get('delete-form').addEventListener('submit', async event => {
     const reasonInput = get('delete-reason');
     const reason = reasonInput.value.trim();
     reasonInput.setCustomValidity(reason ? '' : '삭제 사유를 입력해 주세요.');
+    // 공백만 입력한 사유를 걸러 브라우저 안내를 표시하고 삭제 확인을 받은 뒤 요청한다.
     if (!reasonInput.reportValidity() || !confirm('입력한 사유로 이 게시글을 삭제할까요?')) return;
     setBusy(true);
     try {
