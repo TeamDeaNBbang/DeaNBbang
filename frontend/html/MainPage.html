@@ -16,10 +16,12 @@
     <button aria-label="검색" type="submit"><svg class="icon" aria-hidden="true"><use href="/image/ui-icons.svg#search"></use></svg></button>
   </form>
   <div class="header-actions">
-    <a id="login-link" href="/html/login.html">로그인</a>
-    <a id="account-link" class="account-link" href="/html/Mypage.html" aria-label="마이페이지로 이동" hidden>
-      <span class="mini-avatar"><svg class="icon" aria-hidden="true"><use href="/image/ui-icons.svg#user"></use></svg></span><span data-viewer-name>내 계정</span>
-    </a>
+    <div class="session-account" aria-busy="true">
+      <a id="login-link" href="/html/login.html" hidden>로그인</a>
+      <a id="account-link" class="account-link" href="/html/Mypage.html" aria-label="마이페이지로 이동" hidden>
+        <span class="mini-avatar"><svg class="icon" aria-hidden="true"><use href="/image/ui-icons.svg#user"></use></svg></span><span data-viewer-name>내 계정</span>
+      </a>
+    </div>
     <a href="/html/create.html" class="primary"><svg class="icon" aria-hidden="true"><use href="/image/ui-icons.svg#edit"></use></svg><span>모집 글 작성</span></a>
   </div>
   <span id="session-status" class="visually-hidden" role="status"></span>
