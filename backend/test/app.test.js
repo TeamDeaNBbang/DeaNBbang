@@ -20,15 +20,15 @@ test('serves the main page and the connected writing screens', async () => {
       assert.equal(response.status, 200, `Missing asset: ${asset}`);
       await response.arrayBuffer();
     }
-    for (const route of ['/html/create.html', '/html/detail.html', '/html/Mypage.html', '/html/admin.html']) {
+    for (const route of ['/html/create.html', '/html/detail.html', '/html/Mypage.html', '/html/admin.html', '/html/login.html', '/html/signup.html']) {
       const screen = await fetch(base + route);
       assert.equal(screen.status, 200, route);
       const markup = await screen.text();
-      const scripts = [...markup.matchAll(/src="([^"]+.js)"/g)];
-      assert.ok(scripts.length > 0, route);
-      for (const [, script] of scripts) {
-        const response = await fetch(new URL(script, screen.url));
-        assert.equal(response.status, 200, script);
+      const screenAssets = [...markup.matchAll(/(?:href|src)="([^"]+\.(?:css|js|png|svg))"/g)];
+      assert.ok(screenAssets.length > 0, route);
+      for (const [, asset] of screenAssets) {
+        const response = await fetch(new URL(asset, screen.url));
+        assert.equal(response.status, 200, asset);
         await response.arrayBuffer();
       }
     }

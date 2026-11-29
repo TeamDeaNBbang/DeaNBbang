@@ -26,7 +26,7 @@ function renderDetails(report) {
     const container = get('reported-post');
     container.replaceChildren();
     const photo = document.createElement('img');
-    photo.src = report.photoUrl || '/image/basket.png';
+    photo.src = report.photoUrl || '/image/basket-cutout.png';
     photo.alt = '';
     const summary = document.createElement('div');
     summary.append(text('h3', report.title), text('p', '작성자 ' + report.authorName, 'profile-meta'), text('p', report.content, 'reported-content'));

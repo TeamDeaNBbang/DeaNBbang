@@ -1,3 +1,6 @@
+import { authPath, initializeAuthPage } from './auth-navigation.js';
+
+const returnTo = initializeAuthPage();
 const form = document.querySelector('#signup-form');
 const email = form.elements.email;
 const sendButton = document.querySelector('#send-code');
@@ -24,6 +27,9 @@ function updateButtons() {
     sendButton.disabled = busy;
     verifyButton.disabled = busy;
     signupButton.disabled = busy || verifiedEmail !== email.value;
+    const badge = document.querySelector('#verification-state');
+    badge.textContent = verifiedEmail === email.value ? '이메일 인증 완료' : '이메일 인증이 필요해요';
+    badge.classList.toggle('verified', verifiedEmail === email.value);
 }
 
 async function submit(path, body, onSuccess) {
@@ -31,6 +37,7 @@ async function submit(path, body, onSuccess) {
     busy = true;
     updateButtons();
     statusMessage.textContent = '';
+    statusMessage.dataset.kind = '';
     try {
         const response = await fetch('/api/auth/' + path, {
             method: 'POST',
@@ -43,8 +50,10 @@ async function submit(path, body, onSuccess) {
         }
         const { code } = await response.json().catch(() => ({}));
         statusMessage.textContent = errors[code] ?? '요청에 실패했어요.';
+        statusMessage.dataset.kind = 'error';
     } catch {
         statusMessage.textContent = '서버에 연결할 수 없어요.';
+        statusMessage.dataset.kind = 'error';
     } finally {
         busy = false;
         updateButtons();
@@ -53,6 +62,8 @@ async function submit(path, body, onSuccess) {
 
 email.addEventListener('input', () => {
     verifiedEmail = null;
+    statusMessage.textContent = '';
+    statusMessage.dataset.kind = '';
     updateButtons();
 });
 
@@ -69,13 +80,14 @@ verifyButton.addEventListener('click', () => {
     const code = form.elements.code.value;
     if (!/^[0-9]{6}$/.test(code)) {
         statusMessage.textContent = '인증 코드 6자리를 입력해 주세요.';
+        statusMessage.dataset.kind = 'error';
         return;
     }
 
     const address = email.value;
     submit('email-verifications/verify', { email: address, code }, () => {
-        verifiedEmail = address;
-        statusMessage.textContent = '이메일 인증을 완료했어요.';
+        verifiedEmail = email.value === address ? address : null;
+        statusMessage.textContent = verifiedEmail ? '이메일 인증을 완료했어요.' : '이메일이 변경됐어요. 새 주소로 다시 인증해 주세요.';
     });
 });
 
@@ -85,7 +97,8 @@ form.addEventListener('submit', event => {
     const { code, ...fields } = Object.fromEntries(new FormData(form));
     if (fields.password !== fields.passwordConfirmation) {
         statusMessage.textContent = '비밀번호와 비밀번호 확인이 일치하지 않아요.';
+        statusMessage.dataset.kind = 'error';
         return;
     }
-    submit('signup', fields, () => window.location.assign('/html/login.html'));
+    submit('signup', fields, () => window.location.assign(authPath('login', returnTo)));
 });
