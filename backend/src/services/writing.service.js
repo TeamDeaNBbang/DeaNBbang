@@ -86,13 +86,14 @@ function validateWriting(body, isPatch) {
     const values = {};
     if (isPatch) {
         for (const name of Object.keys(body)) {
-            if (!Object.hasOwn(editableFields, name)) {
+            if (!Object.hasOwn(editableFields, name) && !['photoUrls', 'pickupLocation', 'deadlineDate'].includes(name)) {
                 errors.push([name, '수정할 수 없는 항목입니다.']);
             }
         }
     }
 
     for (const [name, message] of Object.entries(editableFields)) {
+        if (name === 'photoUrl' && Object.hasOwn(body, 'photoUrls')) continue;
         if (isPatch && !Object.hasOwn(body, name)) continue;
         const value = body[name];
         if (typeof value !== 'string' || !value.trim()) {
@@ -102,6 +103,32 @@ function validateWriting(body, isPatch) {
         } else {
             values[name] = value.trim();
         }
+    }
+
+    if (Object.hasOwn(body, 'photoUrls')) {
+        if (!Array.isArray(body.photoUrls) || body.photoUrls.length < 1 || body.photoUrls.length > 5 ||
+            body.photoUrls.some(url => typeof url !== 'string' || !isPhotoUrl(url.trim())) ||
+            new Set(body.photoUrls.map(url => typeof url === 'string' ? url.trim() : url)).size !== body.photoUrls.length) {
+            errors.push(['photoUrls', '서로 다른 사진 주소를 1개 이상 5개 이하로 보내 주세요.']);
+        } else if (Object.hasOwn(body, 'photoUrl') && body.photoUrl !== body.photoUrls[0]) {
+            errors.push(['photoUrl', '대표 사진은 첫 번째 사진과 같아야 합니다.']);
+        } else {
+            values.photoUrls = body.photoUrls.map(url => url.trim());
+            values.photoUrl = values.photoUrls[0];
+        }
+    }
+    if (Object.hasOwn(body, 'pickupLocation')) {
+        if (typeof body.pickupLocation !== 'string' || !body.pickupLocation.trim() || body.pickupLocation.trim().length > 200) {
+            errors.push(['pickupLocation', '거래 장소를 1자 이상 200자 이하로 입력해 주세요.']);
+        } else values.pickupLocation = body.pickupLocation.trim();
+    }
+    if (Object.hasOwn(body, 'deadlineDate')) {
+        const value = body.deadlineDate;
+        const today = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+        if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
+            !Number.isFinite(Date.parse(value)) || new Date(value).toISOString().slice(0, 10) !== value || value < today) {
+            errors.push(['deadlineDate', '마감 예정일은 오늘 이후의 올바른 날짜로 입력해 주세요.']);
+        } else values.deadlineDate = value;
     }
 
     if (!isPatch) validatePurchase(body, values, errors);
@@ -121,13 +148,14 @@ function updateWriting({ writingId, author_id, body }) {
     const existing = findWritingById(db, writingId);
     if (!existing) return { code: 'POST_NOT_FOUND' };
     if (existing.author_id !== author_id) return { code: 'POST_ACCESS_DENIED' };
+    if (existing.recruitmentStatus === 'CLOSED') return { code: 'WRITING_LOCKED' };
 
     const validation = validateWriting(body, true);
     if (validation.code) return validation;
     if (!Object.keys(validation.values).length) return { writing: withWritingDetails(existing, author_id) };
 
     const writing = updateWritingFields(db, { ...validation.values, writingId, author_id });
-    if (!writing) return { code: 'POST_NOT_FOUND' };
+    if (!writing) return { code: findWritingById(db, writingId)?.recruitmentStatus === 'CLOSED' ? 'WRITING_LOCKED' : 'POST_NOT_FOUND' };
     return { writing: withWritingDetails(writing, author_id) };
 }
 
@@ -172,7 +200,8 @@ function deleteWriting(writingId, userId) {
     const writing = findWritingById(db, writingId);
     if (!writing) return { code: 'POST_NOT_FOUND' };
     if (writing.author_id !== userId) return { code: 'POST_ACCESS_DENIED' };
-    if (!markWritingDeleted(db, writingId, userId)) return { code: 'POST_NOT_FOUND' };
+    if (writing.recruitmentStatus === 'CLOSED') return { code: 'WRITING_LOCKED' };
+    if (!markWritingDeleted(db, writingId, userId)) return { code: findWritingById(db, writingId)?.recruitmentStatus === 'CLOSED' ? 'WRITING_LOCKED' : 'POST_NOT_FOUND' };
     return {};
 }
 

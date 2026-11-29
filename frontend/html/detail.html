@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>공동구매 상세 | 대N</title>
-  <link rel="stylesheet" href="/css/detail.css">
   <link rel="stylesheet" href="/css/writing.css">
+  <link rel="stylesheet" href="/css/detail.css">
   <script type="module" src="/js/main-session.js"></script>
   <script type="module" src="/js/detail.js"></script>
 </head>
@@ -17,7 +17,7 @@
       <a id="my-page-link" href="/html/Mypage.html" hidden>마이페이지</a>
       <a id="admin-link" href="/html/admin.html" hidden>신고 관리</a>
       <a id="login-link" href="/html/login.html">로그인</a>
-      <button id="logout-button" type="button" hidden>로그아웃</button>
+
     </nav>
     <span id="session-status" class="visually-hidden" role="status"></span>
   </header>
@@ -31,34 +31,53 @@
             <img id="main-image" alt="상품 이미지" hidden>
             <p id="no-photo" hidden>등록된 사진이 없어요.</p>
           </div>
+          <div id="detail-photos" class="detail-thumbnails" aria-label="상품 사진 목록" hidden></div>
         </div>
         <div class="detail-info">
-          <span id="recruitment-status" class="detail-status"></span>
+          <span id="recruitment-status" class="detail-status" role="status" aria-live="polite"></span>
           <h1 id="post-title"></h1>
           <p id="product-name"></p>
-          <a id="product-url" target="_blank" rel="noopener noreferrer" hidden>원본 상품 보기</a>
+          <a id="product-url" class="detail-button product-source" target="_blank" rel="noopener noreferrer" aria-label="원본 상품 보기 (새 탭)" hidden>
+            원본 상품 보기
+            <svg class="detail-icon external-icon" aria-hidden="true"><use href="/image/ui-icons.svg#arrow"></use></svg>
+          </a>
           <p id="post-content" class="detail-description"></p>
-          <div class="detail-stats">
-            <div class="detail-stat"><p>총 구매 금액</p><strong id="total-price"></strong></div>
-            <div class="detail-stat"><p>참가 인원</p><strong id="participant-count"></strong></div>
-            <div class="detail-stat highlight"><p>현재 1인당 예상 금액</p><strong id="price-per-person"></strong></div>
-            <div class="detail-stat"><p>목표 달성 시 예상 금액</p><strong id="expected-price"></strong></div>
-          </div>
+          <dl id="detail-logistics" class="detail-logistics" hidden>
+            <div id="pickup-row" hidden><dt>거래 / 수령 장소</dt><dd id="pickup-location"></dd></div>
+            <div id="deadline-row" hidden><dt>마감 예정일</dt><dd><span id="deadline-date"></span><small>작성자가 직접 모집을 마감해요.</small></dd></div>
+          </dl>
+          <dl class="detail-stats">
+            <div class="detail-stat"><dt>총 구매 금액</dt><dd><strong id="total-price"></strong></dd></div>
+            <div class="detail-stat"><dt>참가 인원</dt><dd><strong id="participant-count"></strong></dd></div>
+            <div class="detail-stat highlight"><dt>현재 1인당 예상 금액</dt><dd><strong id="price-per-person"></strong></dd></div>
+            <div class="detail-stat"><dt>목표 달성 시 예상 금액</dt><dd><strong id="expected-price"></strong></dd></div>
+          </dl>
           <button id="participation" class="detail-join-btn" type="button">참가하기</button>
         </div>
       </section>
-      <div class="detail-actions page-actions">
-        <button id="report-button" class="detail-report" type="button">신고하기</button>
-        <a id="edit-link" class="detail-edit" hidden>수정하기</a>
-        <button id="close-button" type="button" hidden>모집 마감</button>
-        <button id="delete-button" class="detail-delete" type="button" hidden>삭제하기</button>
+      <div class="detail-actions">
+        <button id="report-button" class="detail-button detail-report" type="button" aria-expanded="false" aria-controls="report-form">
+          <svg class="detail-icon" aria-hidden="true"><use href="/image/ui-icons.svg#alert"></use></svg>신고하기
+        </button>
+        <div id="owner-actions" class="owner-actions" hidden>
+          <a id="edit-link" class="detail-button detail-edit" hidden>
+            <svg class="detail-icon" aria-hidden="true"><use href="/image/ui-icons.svg#edit"></use></svg>수정하기
+          </a>
+          <button id="close-button" class="detail-button detail-close" type="button" hidden>
+            <svg class="detail-icon" aria-hidden="true"><use href="/image/ui-icons.svg#check"></use></svg>모집 마감
+          </button>
+          <button id="delete-button" class="detail-button detail-delete" type="button" hidden>
+            <svg class="detail-icon" aria-hidden="true"><use href="/image/ui-icons.svg#trash"></use></svg>삭제하기
+          </button>
+        </div>
       </div>
+      <p id="closed-notice" class="detail-notice" hidden>모집이 마감된 글은 수정하거나 삭제할 수 없어요.</p>
       <form id="report-form" hidden>
         <label for="report-reason">신고 사유</label>
         <textarea id="report-reason" name="reason" rows="4" maxlength="1000" required></textarea>
         <div class="page-actions">
-          <button id="report-cancel" type="button">취소</button>
-          <button type="submit">신고 제출</button>
+          <button id="report-cancel" class="detail-button" type="button">취소</button>
+          <button class="detail-button detail-close" type="submit">신고 제출</button>
         </div>
       </form>
     </div>
