@@ -1,5 +1,6 @@
 import { api, viewer, won } from './writing-api.js';
 import { recruitment, text } from './community-ui.js';
+import { authPath } from './auth-navigation.js';
 
 const params = new URLSearchParams(location.search);
 const writingId = Number(params.get('id') ?? params.get('writingId'));
@@ -103,7 +104,7 @@ async function loadDetails() {
 
 function signIn() {
     if (user) return true;
-    location.assign('/html/login.html');
+    location.assign(authPath('login', location.pathname + location.search));
     return false;
 }
 
