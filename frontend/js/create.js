@@ -1,5 +1,5 @@
 import { api, viewer, writingPath } from './writing-api.js';
-import { icon, text } from './community-ui.js';
+import { text } from './community-ui.js';
 import { authPath } from './auth-navigation.js';
 
 const get = id => document.getElementById(id);
@@ -51,9 +51,8 @@ function renderPhotos() {
         list.append(tile);
     });
     for (let index = photos.length; index < 5; index++) {
-        const slot = text('span', '', 'empty-image-slot');
+        const slot = text('span', '사진 ' + (index + 1), 'empty-image-slot');
         slot.setAttribute('aria-hidden', 'true');
-        slot.append(icon('image'));
         list.append(slot);
     }
 }

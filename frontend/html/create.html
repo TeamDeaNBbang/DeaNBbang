@@ -22,10 +22,10 @@
     <div class="session-account" aria-busy="true">
       <a id="login-link" href="/html/login.html" hidden>로그인</a>
       <a id="account-link" class="account-link" href="/html/Mypage.html" aria-label="마이페이지로 이동" hidden>
-        <span class="mini-avatar"><svg class="icon" aria-hidden="true"><use href="/image/ui-icons.svg#user"></use></svg></span><span data-viewer-name>내 계정</span>
+        <span data-viewer-name>내 계정</span>
       </a>
     </div>
-    <a href="/html/create.html" class="primary"><svg class="icon" aria-hidden="true"><use href="/image/ui-icons.svg#edit"></use></svg><span>모집 글 작성</span></a>
+    <a href="/html/create.html" class="primary"><span>모집 글 작성</span></a>
   </div>
   <span id="session-status" class="visually-hidden" role="status"></span>
 </div></header>
@@ -42,7 +42,7 @@
         <div class="field-control">
           <div class="upload-zone" id="upload-zone">
             <input id="product-image" class="visually-hidden" name="photo" type="file" accept="image/png,image/jpeg,image/webp" multiple aria-describedby="image-help image-error">
-            <img id="image-preview" class="upload-preview" alt="선택한 상품 사진 미리보기" hidden><div class="upload-placeholder"><svg class="icon" aria-hidden="true"><use href="/image/ui-icons.svg#image"></use></svg><p>이미지를 업로드해 주세요.</p><span>JPG, PNG, WebP · 사진당 최대 5MB</span></div>
+            <img id="image-preview" class="upload-preview" alt="선택한 상품 사진 미리보기" hidden><div class="upload-placeholder"><p>이미지를 업로드해 주세요.</p><span>JPG, PNG, WebP · 사진당 최대 5MB</span></div>
             <button type="button" id="select-images" class="image-select"><span aria-hidden="true">＋</span> 이미지 선택</button>
             <p id="image-help" class="upload-help">상품이 잘 보이도록 선명한 이미지를 올려 주세요.<br>최대 5장까지 등록할 수 있어요. 첫 번째 사진이 대표 이미지가 돼요.</p>
           </div>
@@ -67,8 +67,8 @@
       </div>
     </fieldset>
     <aside class="create-guidance" aria-label="공동구매 작성 안내">
-      <section class="guidance-card"><h2><span class="guidance-symbol" aria-hidden="true">i</span> 꼭 확인해 주세요!</h2><p>모두가 안전하고 즐겁게 이용할 수 있도록, 학교에서 허용하는 물품만 등록해 주세요.</p><div class="guidance-white"><h3><svg class="icon" aria-hidden="true"><use href="/image/ui-icons.svg#alert"></use></svg> 등록하지 말아 주세요</h3><ul><li>주류와 담배·전자담배</li><li>의약품 등 판매가 제한된 물품</li><li>그 밖에 학교에서 구매를 제한한 물품</li></ul></div><p>부적절한 게시글은 관리자 검토 후 삭제될 수 있어요.</p></section>
-      <section class="guidance-card"><h2><svg class="icon" aria-hidden="true"><use href="/image/ui-icons.svg#document"></use></svg> 작성 시 유의사항</h2><ul><li>실제 구매할 수 있는 상품을 등록해 주세요.</li><li>가격과 수량, 상품 정보를 정확하게 적어 주세요.</li><li>서로 배려하는 표현을 사용해 주세요.</li><li>수령 장소와 나눔 방법을 미리 안내해 주세요.</li></ul></section>
+      <section class="guidance-card"><h2><span class="guidance-symbol" aria-hidden="true">i</span> 꼭 확인해 주세요!</h2><p>모두가 안전하고 즐겁게 이용할 수 있도록, 학교에서 허용하는 물품만 등록해 주세요.</p><div class="guidance-white"><h3> 등록하지 말아 주세요</h3><ul><li>주류와 담배·전자담배</li><li>의약품 등 판매가 제한된 물품</li><li>그 밖에 학교에서 구매를 제한한 물품</li></ul></div><p>부적절한 게시글은 관리자 검토 후 삭제될 수 있어요.</p></section>
+      <section class="guidance-card"><h2> 작성 시 유의사항</h2><ul><li>실제 구매할 수 있는 상품을 등록해 주세요.</li><li>가격과 수량, 상품 정보를 정확하게 적어 주세요.</li><li>서로 배려하는 표현을 사용해 주세요.</li><li>수령 장소와 나눔 방법을 미리 안내해 주세요.</li></ul></section>
     </aside></div>
     <div class="create-form-actions"><a id="cancel-link" class="cancel-button" href="/html/MainPage.html">취소</a><button type="submit" id="submit-writing" disabled>등록하기</button></div>
   </form>

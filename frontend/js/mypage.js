@@ -1,5 +1,5 @@
 import { api, won, writingPath } from './writing-api.js';
-import { allWritings, badge, dateLabel, icon, participantLabel, text } from './community-ui.js';
+import { allWritings, badge, dateLabel, participantLabel, text } from './community-ui.js';
 
 const get = id => document.getElementById(id);
 let data;
@@ -45,25 +45,25 @@ function render() {
         const metadata = text('div', '', 'personal-metadata');
         if (post.createdAt) {
             const created = text('span', '');
-            created.append(icon('clock'), document.createTextNode(dateLabel(post.createdAt)));
+            created.append(document.createTextNode(dateLabel(post.createdAt)));
             metadata.append(created);
         }
         const people = text('span', '');
-        people.append(icon('users'), document.createTextNode('현재 ' + participantLabel(post)));
+        people.append(document.createTextNode('현재 ' + participantLabel(post)));
         const price = text('span', '');
-        price.append(icon('wallet'), document.createTextNode('1인 예상 ' + won(post.expectedPricePerPerson)));
+        price.append(document.createTextNode('1인 예상 ' + won(post.expectedPricePerPerson)));
         metadata.append(people, price);
         info.append(title, text('p', post.content || '함께하는 학교 공동구매'), metadata);
         const actions = text('div', '', 'row-actions');
         const canEdit = selected === 'written' && post.recruitmentStatus !== 'CLOSED';
         const edit = text('a', '');
         edit.href = canEdit ? '/html/create.html?edit=' + post.id : writingPath(post.id);
-        edit.append(icon(canEdit ? 'edit' : 'arrow'), document.createTextNode(canEdit ? '수정' : '상세 보기'));
+        edit.append(document.createTextNode(canEdit ? '수정' : '상세 보기'));
         actions.append(edit);
         if (canEdit) {
             const remove = text('button', '', 'danger');
             remove.type = 'button';
-            remove.append(icon('trash'), document.createTextNode('삭제'));
+            remove.append(document.createTextNode('삭제'));
             remove.addEventListener('click', () => deletePost(post, remove));
             actions.append(remove);
         }

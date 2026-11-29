@@ -7,16 +7,6 @@ export function text(tag, value, className) {
     return node;
 }
 
-export function icon(name) {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('class', 'icon');
-    svg.setAttribute('aria-hidden', 'true');
-    const use = document.createElementNS(svg.namespaceURI, 'use');
-    use.setAttribute('href', '/image/ui-icons.svg#' + name);
-    svg.append(use);
-    return svg;
-}
-
 export function recruitment(writing) {
     if (writing.recruitmentStatus === 'CLOSED') return { type: 'closed', label: '모집 마감' };
     if (!Number.isInteger(writing.targetCount) || writing.targetCount <= 0 || !Number.isInteger(writing.participantCount) || writing.participantCount < 0) {
@@ -68,15 +58,15 @@ export function renderCards(container, writings) {
         summary.append(text('h3', writing.title));
         summary.append(text('p', writing.content || (writing.targetCount ? '목표 ' + writing.targetCount + '명이 함께 구매해요.' : '학교 친구들과 함께 구매해요.'), 'card-description'));
         const prices = text('div', '', 'card-prices');
-        for (const [symbol, label, value] of [['wallet', '총액', writing.totalPrice], ['user', '1인당 예상 금액', writing.expectedPricePerPerson]]) {
+        for (const [label, value] of [['총액', writing.totalPrice], ['1인당 예상 금액', writing.expectedPricePerPerson]]) {
             const cell = text('div', '', 'price-cell');
             const numbers = document.createElement('div');
             numbers.append(text('span', label), text('strong', won(value)));
-            cell.append(icon(symbol), numbers);
+            cell.append(numbers);
             prices.append(cell);
         }
         const foot = text('div', '', 'card-foot');
-        foot.append(icon('users'), text('span', '현재'), text('b', participantLabel(writing)));
+        foot.append(text('span', '현재'), text('b', participantLabel(writing)));
         const track = text('div', '', 'progress-track');
         const progress = document.createElement('span');
         progress.style.width = writing.targetCount > 0 ? Math.min(100, 100 * writing.participantCount / writing.targetCount) + '%' : '0%';

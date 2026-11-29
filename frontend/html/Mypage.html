@@ -19,10 +19,10 @@
     <div class="session-account" aria-busy="true">
       <a id="login-link" href="/html/login.html" hidden>로그인</a>
       <a id="account-link" class="account-link" href="/html/Mypage.html" aria-label="마이페이지로 이동" hidden>
-        <span class="mini-avatar"><svg class="icon" aria-hidden="true"><use href="/image/ui-icons.svg#user"></use></svg></span><span data-viewer-name>내 계정</span>
+        <span data-viewer-name>내 계정</span>
       </a>
     </div>
-    <a href="/html/create.html" class="primary"><svg class="icon" aria-hidden="true"><use href="/image/ui-icons.svg#edit"></use></svg><span>모집 글 작성</span></a>
+    <a href="/html/create.html" class="primary"><span>모집 글 작성</span></a>
   </div>
   <span id="session-status" class="visually-hidden" role="status"></span>
 </div></header>
@@ -30,14 +30,14 @@
 <div class="page-title"><div><p class="eyebrow">MY CAMPUS LIFE</p><h1>마이페이지</h1><p>함께한 공동구매와 내가 작성한 글을 한눈에 확인해요.</p></div><img class="basket-art" src="/image/basket-cutout.png" alt="" width="1448" height="1086"></div>
 <p id="mypage-status" class="status-message" role="status"></p>
 <div class="dashboard-layout" id="my-dashboard" hidden>
-<aside class="profile-panel panel" id="my-profile"><div class="profile-avatar"><svg class="icon" aria-hidden="true"><use href="/image/ui-icons.svg#user"></use></svg></div><h2 class="profile-name" id="username"></h2><p class="profile-meta" id="user-role"></p><span class="member-label">DAEN COMMUNITY MEMBER</span>
-<nav class="sidebar-nav" aria-label="내 활동"><button type="button" data-personal-list="written" aria-current="true"><svg class="icon" aria-hidden="true"><use href="/image/ui-icons.svg#document"></use></svg>내가 작성한 글</button><button type="button" data-personal-list="joined" aria-current="false"><svg class="icon" aria-hidden="true"><use href="/image/ui-icons.svg#users"></use></svg>참가한 글</button><div class="sidebar-bottom"><a href="/html/MainPage.html"><svg class="icon" aria-hidden="true"><use href="/image/ui-icons.svg#grid"></use></svg>모집 게시판</a><button type="button" id="sidebar-logout" data-action="logout"><svg class="icon" aria-hidden="true"><use href="/image/ui-icons.svg#logout"></use></svg>로그아웃</button></div></nav></aside>
-<div class="dashboard-content"><section class="stats-grid" aria-label="내 활동 요약"><article class="stat-card"><span class="stat-icon"><svg class="icon" aria-hidden="true"><use href="/image/ui-icons.svg#document"></use></svg></span><div><span>작성한 글</span><strong id="written-count">—</strong></div></article><article class="stat-card"><span class="stat-icon"><svg class="icon" aria-hidden="true"><use href="/image/ui-icons.svg#users"></use></svg></span><div><span>참가한 글</span><strong id="joined-count">—</strong></div></article><article class="stat-card"><span class="stat-icon"><svg class="icon" aria-hidden="true"><use href="/image/ui-icons.svg#clock"></use></svg></span><div><span>모집 중인 내 글</span><strong id="active-count">—</strong></div></article></section>
+<aside class="profile-panel panel" id="my-profile"><h2 class="profile-name" id="username"></h2><p class="profile-meta" id="user-role"></p><span class="member-label">DAEN COMMUNITY MEMBER</span>
+<nav class="sidebar-nav" aria-label="내 활동"><button type="button" data-personal-list="written" aria-current="true">내가 작성한 글</button><button type="button" data-personal-list="joined" aria-current="false">참가한 글</button><div class="sidebar-bottom"><a href="/html/MainPage.html">모집 게시판</a><button type="button" id="sidebar-logout" data-action="logout">로그아웃</button></div></nav></aside>
+<div class="dashboard-content"><section class="stats-grid" aria-label="내 활동 요약"><article class="stat-card"><div><span>작성한 글</span><strong id="written-count">—</strong></div></article><article class="stat-card"><div><span>참가한 글</span><strong id="joined-count">—</strong></div></article><article class="stat-card"><div><span>모집 중인 내 글</span><strong id="active-count">—</strong></div></article></section>
 <section class="list-panel panel" aria-labelledby="personal-list-title"><div class="panel-heading"><h2 id="personal-list-title">내가 작성한 글</h2></div>
 <div class="underline-tabs" aria-label="내 글 모집 상태"><button type="button" data-personal-filter="all" aria-pressed="true">전체 <span id="filter-count-all"></span></button><button type="button" data-personal-filter="open" aria-pressed="false">모집 중 <span id="filter-count-open"></span></button><button type="button" data-personal-filter="closed" aria-pressed="false">모집 마감 <span id="filter-count-closed"></span></button></div>
 <div class="listing-caption"><p id="personal-list-count"></p><label><span class="visually-hidden">내 글 정렬</span><select id="personal-sort"><option value="latest">최신순</option><option value="price">예상 금액 낮은순</option></select></label></div>
 <div class="personal-list" id="personal-list"></div>
-<div class="empty-state" id="personal-empty" hidden><img src="/image/basket-cutout.png" alt=""><h3>아직 활동 내역이 없어요</h3><p>새로운 공동구매를 시작하거나 친구들의 모집에 참가해 보세요.</p><a href="/html/MainPage.html" class="primary">모집 게시판 둘러보기 <svg class="icon" aria-hidden="true"><use href="/image/ui-icons.svg#arrow"></use></svg></a></div>
+<div class="empty-state" id="personal-empty" hidden><img src="/image/basket-cutout.png" alt=""><h3>아직 활동 내역이 없어요</h3><p>새로운 공동구매를 시작하거나 친구들의 모집에 참가해 보세요.</p><a href="/html/MainPage.html" class="primary">모집 게시판 둘러보기 </a></div>
 </section></div></div></main>
 <footer class="site-footer"><a class="brand" href="/">대N</a><span>같이 사는 즐거움, 더 큰 혜택</span><small>TOGETHER IS BETTER.</small></footer>
 </body></html>
