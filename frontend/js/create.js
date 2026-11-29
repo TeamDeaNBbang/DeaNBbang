@@ -1,5 +1,6 @@
 import { api, viewer, writingPath } from './writing-api.js';
 import { icon, text } from './community-ui.js';
+import { authPath } from './auth-navigation.js';
 
 const get = id => document.getElementById(id);
 const form = get('create-form');
@@ -93,7 +94,7 @@ get('cancel-link').addEventListener('click', event => { if (pending) event.preve
 async function initialize() {
     renderPhotos();
     const user = await viewer();
-    if (!user) { status.textContent = '로그인한 후에 글을 작성할 수 있어요.'; return; }
+    if (!user) { location.replace(authPath('login', location.pathname + location.search)); return; }
     if (editingId !== null) {
         if (!/^[1-9]\d*$/.test(editingId)) throw new Error('글 번호가 올바르지 않아요.');
         original = await api('/api/writing/' + editingId);
