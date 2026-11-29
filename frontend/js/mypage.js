@@ -32,7 +32,7 @@ function render() {
         photoLink.href = writingPath(post.id);
         photoLink.setAttribute('aria-label', post.title + ' 상세 보기');
         const photo = document.createElement('img');
-        photo.src = post.photoUrl || '/image/basket.svg';
+        photo.src = post.photoUrl || '/image/basket.png';
         photo.alt = '';
         photo.loading = 'lazy';
         photo.className = 'personal-photo';
