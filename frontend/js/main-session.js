@@ -6,6 +6,8 @@ const logoutButtons = [...document.querySelectorAll('[data-action="logout"]')];
 const myPageLink = document.querySelector('#my-page-link');
 const adminLink = document.querySelector('#admin-link');
 const status = document.querySelector('#session-status');
+const sessionAccount = document.querySelector('.session-account');
+let retryButton;
 if (loginLink) loginLink.href = authPath('login', new URLSearchParams(location.search).get('next') || location.pathname + location.search);
 
 document.addEventListener('click', async event => {
@@ -21,17 +23,37 @@ document.addEventListener('click', async event => {
     } catch (error) { if (status) status.textContent = error.message; }
 });
 
-viewer().then(user => {
-    if (loginLink) loginLink.hidden = Boolean(user);
-    for (const button of logoutButtons) button.hidden = !user;
-    if (myPageLink) myPageLink.hidden = !user;
-    if (adminLink) adminLink.hidden = user?.role !== 'ADMIN';
-    const accountLink = document.querySelector('#account-link');
-    if (accountLink) accountLink.hidden = !user;
-    for (const name of document.querySelectorAll('[data-viewer-name]')) name.textContent = user?.username || '내 계정';
-}).catch(error => {
-    if (status) status.textContent = error.message;
-});
+async function displaySession() {
+    sessionAccount?.setAttribute('aria-busy', 'true');
+    if (retryButton) retryButton.hidden = true;
+    if (status) status.textContent = '';
+    try {
+        const user = await viewer();
+        for (const name of document.querySelectorAll('[data-viewer-name]')) name.textContent = user?.username || '내 계정';
+        if (loginLink) loginLink.hidden = Boolean(user);
+        for (const button of logoutButtons) button.hidden = !user;
+        if (myPageLink) myPageLink.hidden = !user;
+        if (adminLink) adminLink.hidden = user?.role !== 'ADMIN';
+        const accountLink = document.querySelector('#account-link');
+        if (accountLink) accountLink.hidden = !user;
+    } catch (error) {
+        if (status) status.textContent = error.message;
+        if (!retryButton && loginLink) {
+            retryButton = document.createElement('button');
+            retryButton.type = 'button';
+            retryButton.className = 'session-retry';
+            retryButton.textContent = '다시 확인';
+            retryButton.setAttribute('aria-label', '로그인 상태 다시 확인');
+            retryButton.addEventListener('click', displaySession);
+            loginLink.parentElement.append(retryButton);
+        }
+        if (retryButton) retryButton.hidden = false;
+    } finally {
+        sessionAccount?.setAttribute('aria-busy', 'false');
+    }
+}
+
+displaySession();
 
 for (const logoutButton of logoutButtons) logoutButton.addEventListener('click', async () => {
     for (const button of logoutButtons) button.disabled = true;
