@@ -29,7 +29,6 @@
 .password-control input { border: 0; border-radius: 0; background: transparent; }
 .password-toggle { display: flex; align-items: center; justify-content: center; width: 43px; padding: 10px 12px; flex: none; border: 0; border-radius: 0; background: transparent; color: #9ba58f; }
 .password-toggle:hover { color: #527941; }
-.password-toggle .icon { width: 17px; height: 17px; }
 .auth-help { font-size: 10px; line-height: 1.75; color: #9aa28f; margin: 6px 0 0; }
 .auth-status { font-size: 12px; line-height: 1.8; color: #60884d; margin: 12px 0 16px; }
 .auth-status:empty { display: none; }
@@ -62,3 +61,5 @@
 .auth-footer { max-width: 1200px; padding: 22px 28px; }
 @media(max-width:800px) { .auth-main { padding-top: 32px; } .auth-wordmark { font-size: 54px; } .auth-intro h1 { font-size: 25px; } .auth-intro > p { font-size: 12px; } }
 @media(max-width:560px) { .auth-main { padding: 28px 16px 40px; } .auth-wordmark { font-size: 48px; margin-bottom: 13px; } .auth-intro { margin-bottom: 22px; } .auth-intro h1 { font-size: 23px; } .auth-intro > p { font-size: 11px; } .auth-card-body { padding: 23px 22px; } .auth-tabs a { font-size: 14px; padding: 15px 12px; } .card-intro { font-size: 10px; margin-bottom: 20px; } .auth-field { margin-bottom: 18px; } .auth-field > label { font-size: 11px; } .auth-field input { font-size: 12px; } .auth-submit { min-height: 46px; font-size: 14px; } .signup-page .auth-main { padding-top: 26px; } .signup-row { display: block; } .signup-row > label { padding-top: 0; } .email-verification { padding: 14px 12px; } .verification-button { min-width: 86px; padding: 8px 9px; font-size: 9px; } .verification-heading { gap: 8px; } .verification-heading h2 { font-size: 11px; } .verification-state { font-size: 8px; } .auth-footer { padding-left: 4px; padding-right: 4px; } }
+
+.password-toggle .icon { width: 17px; height: 17px; }
