@@ -1,4 +1,5 @@
 // 목록의 page와 size를 읽고 검사한다. 기본은 0페이지, 20개이며 한 번에 최대 100개를 조회한다.
+// URL 쿼리는 숫자로 보여도 문자열이므로 숫자 문자열인지 확인한 뒤 Number로 바꾼다.
 function readPageNumber(value, defaultValue) {
     if (value === undefined) return defaultValue;
     if (typeof value !== 'string' || !/^\d+$/.test(value)) return NaN;

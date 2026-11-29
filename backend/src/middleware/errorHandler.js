@@ -1,6 +1,8 @@
 // 공통 오류 처리: 잘못된 JSON, 본문 크기 초과, 예상하지 못한 서버 오류를 JSON 응답으로 통일한다.
 function errorHandler(error, req, res, next) {
+    // 응답을 이미 보내기 시작했다면 새 JSON을 중복 전송하지 않고 다음 오류 처리로 넘긴다.
     if (res.headersSent) return next(error);
+    // 잘못된 JSON 본문은 서버 장애가 아니라 요청 입력 오류이므로 400으로 응답한다.
     if (error.type === 'entity.parse.failed') {
         return res.status(400).json({
             code: 'VALIDATION_ERROR', message: '요청 값을 확인해 주세요.',

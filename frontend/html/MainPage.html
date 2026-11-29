@@ -3,14 +3,16 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>학교 공동구매 | 대N</title><link rel="stylesheet" href="/css/community.css">
 <script type="module" src="/js/main-session.js"></script><script type="module" src="/js/MainPage.js"></script></head>
-<body><header class="site-header"><div class="header-inner">
+<body><!-- 여러 화면이 공유하는 상단 메뉴. 로그인 이름과 관리자 메뉴는 main-session.js가 계정 조회 후 표시한다. -->
+<header class="site-header"><div class="header-inner">
   <a class="brand" href="/" aria-label="대N 홈">대N</a>
   <nav class="main-nav" aria-label="서비스 메뉴">
     <a href="/html/MainPage.html" aria-current="page">모집 게시판</a>
     <a id="my-page-link" href="/html/Mypage.html"  hidden>마이페이지</a>
     <a id="admin-link" href="/html/admin.html"  hidden>신고 관리</a>
   </nav>
-  <form class="header-search" action="/html/MainPage.html" role="search">
+  <!-- 검색어는 name=q로 전달한다. 메인 화면에서는 새 요청 없이 받은 목록을 검색한다. -->
+<form class="header-search" action="/html/MainPage.html" role="search">
     <label class="visually-hidden" for="header-search">공동구매 글 제목 검색</label>
     <input id="header-search" name="q" type="search" placeholder="공동구매 글을 검색해 보세요" autocomplete="off">
     <button aria-label="검색" type="submit"><svg class="icon" aria-hidden="true"><use href="/image/ui-icons.svg#search"></use></svg></button>
@@ -26,6 +28,7 @@
   </div>
   <span id="session-status" class="visually-hidden" role="status"></span>
 </div></header>
+<!-- 이 페이지의 주요 콘텐츠 영역이다. 아래의 id들은 화면 JS가 요소를 찾는 기준으로 사용한다. -->
 <main class="page-container">
 <section class="hero" aria-labelledby="hero-title">
   <img class="basket-art" src="/image/basket-cutout.png" alt="" width="1448" height="1086">
@@ -37,9 +40,12 @@
     <button type="button" data-filter="all" aria-pressed="true">전체</button><button type="button" data-filter="open" aria-pressed="false">모집 중</button><button type="button" data-filter="last" aria-pressed="false">마지막 한 자리</button><button type="button" data-filter="closed" aria-pressed="false">모집 마감</button>
   </div></div>
   <div class="listing-caption"><p id="listing-status" role="status">공동구매를 불러오고 있어요.</p><label><span class="visually-hidden">글 정렬</span><select id="listing-sort"><option value="latest">최신순</option><option value="price">1인당 예상 금액 낮은순</option></select></label></div>
-  <div id="post-grid" class="post-grid"></div>
-  <section id="listing-empty" class="empty-state" hidden><img src="/image/basket-cutout.png" alt=""><h3 id="empty-title">첫 공동구매를 시작해 보세요</h3><p id="empty-description">함께 사고 싶은 물건이 있나요? 친구들을 모아 보세요.</p><a class="primary" href="/html/create.html">모집 글 작성</a></section>
+  <!-- MainPage.js가 검색/필터 결과의 공동구매 카드를 이 안에 넣는다. -->
+<div id="post-grid" class="post-grid"></div>
+  <!-- 등록된 글이 없거나 검색 결과가 없을 때 안내를 표시한다. -->
+<section id="listing-empty" class="empty-state" hidden><img src="/image/basket-cutout.png" alt=""><h3 id="empty-title">첫 공동구매를 시작해 보세요</h3><p id="empty-description">함께 사고 싶은 물건이 있나요? 친구들을 모아 보세요.</p><a class="primary" href="/html/create.html">모집 글 작성</a></section>
   <nav class="list-paging" id="listing-paging" aria-label="목록 페이지" hidden><button id="previous-page" type="button" aria-label="이전 페이지">‹</button><span class="page-current" id="page-number">1</span><button id="next-page" type="button" aria-label="다음 페이지">›</button></nav>
 </section></main>
+<!-- 페이지 하단의 서비스 이름과 공통 안내 영역이다. -->
 <footer class="site-footer"><a class="brand" href="/">대N</a><span>같이 사는 즐거움, 더 큰 혜택</span><small>TOGETHER IS BETTER.</small></footer>
 </body></html>

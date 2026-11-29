@@ -3,6 +3,7 @@ const db = require('../config/db');
 const { runInTransaction } = require('../../db/transaction');
 const { findReportedWritings, countReportedWritings, deleteWritingAndQueueNotice } = require('../repositories/admin.repository');
 
+// 목록과 전체 개수를 한 트랜잭션에서 읽어 두 결과가 서로 다른 시점의 값이 되지 않게 한다.
 function listReports(page, size) {
     return runInTransaction(db, () => {
         const offset = page * size;
@@ -12,6 +13,7 @@ function listReports(page, size) {
     });
 }
 
+// 삭제 사유의 공백을 없애고 1~1000자로 검사한 뒤 정리된 값만 저장소에 전달한다.
 function deleteWriting(writingId, adminId, body) {
     const reason = typeof body?.reason === 'string' ? body.reason.trim() : '';
     if (!reason || reason.length > 1000) {

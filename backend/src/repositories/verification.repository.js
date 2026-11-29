@@ -1,6 +1,7 @@
 // 이메일 인증 저장소: 인증 코드의 해시, 만료 시각, 확인 시각을 DB에서 관리한다.
 const db = require('../config/db');
 
+// 재발급 시 같은 이메일의 이전 코드를 덮어쓰고 인증 완료 시각을 초기화한다.
 function saveVerification({ email, codeHash, expiresAt }) {
     db.prepare(`
         INSERT INTO email_verifications (email, code_hash, expires_at)
@@ -21,6 +22,7 @@ function findByEmail(email) {
     `).get(email);
 }
 
+// 같은 코드이고 아직 만료/확인되지 않은 기록에만 인증 완료 시각을 넣는다.
 function markVerified({ email, codeHash, verifiedAt }) {
     const result = db.prepare(`
         UPDATE email_verifications
@@ -32,6 +34,7 @@ function markVerified({ email, codeHash, verifiedAt }) {
     return result.changes === 1;
 }
 
+// 나중에 재발급된 기록을 잘못 지우지 않도록 이메일과 코드 해시를 모두 비교한다.
 function deleteVerification(email, codeHash) {
     db.prepare('DELETE FROM email_verifications WHERE email = ? AND code_hash = ?')
         .run(email, codeHash);

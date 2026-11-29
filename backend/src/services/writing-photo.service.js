@@ -26,6 +26,7 @@ async function saveWritingPhoto(photo) {
         return { code: 'PHOTO_TOO_LARGE' };
     }
 
+    // 브라우저가 보낸 File을 바이트로 읽어 실제 파일 형식을 확인한다.
     const bytes = Buffer.from(await photo.arrayBuffer());
     const extension = fileExtension(bytes);
     if (!extension) {
@@ -35,7 +36,9 @@ async function saveWritingPhoto(photo) {
     // 같은 이름의 사진이 덮어써지지 않도록 임의의 고유 파일명을 만든다.
     const filename = randomUUID() + '.' + extension;
     await mkdir(writingPhotoDir, { recursive: true });
+    // 같은 이름의 파일이 있다면 덮어쓰지 않고 실패하도록 wx 옵션을 사용한다.
     await writeFile(path.join(writingPhotoDir, filename), bytes, { flag: 'wx' });
+    // 컴퓨터 내부 파일 경로 대신 브라우저가 요청할 수 있는 URL을 글에 저장한다.
     return { photoUrl: '/api/writing/photo/' + filename };
 }
 

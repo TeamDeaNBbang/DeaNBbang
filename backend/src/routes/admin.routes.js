@@ -7,6 +7,7 @@ const { readWritingId } = require('../controllers/writing.controller');
 const admin = require('../controllers/admin.controller');
 
 const router = Router();
+// 왼쪽부터 실행하며 로그인 검사에서 채운 req.user를 관리자 권한 검사에서 사용한다.
 router.use(requireLogin, requireAdmin);
 router.use(json());
 router.use((req, res, next) => {

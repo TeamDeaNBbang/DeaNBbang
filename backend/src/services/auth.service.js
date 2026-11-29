@@ -6,10 +6,13 @@ const verifications = require('../repositories/verification.repository');
 const mail = require('./email.service');
 const db = require('../config/db');
 
+// 콜백 방식 함수를 await로 기다릴 수 있게 바꿔 비밀번호 계산 순서를 따라가기 쉽게 한다.
 const deriveKey = promisify(scrypt);
 const scryptOptions = { N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024 };
+// DB 비밀번호는 scrypt$솔트$해시 형식이다. 정규식 그룹으로 솔트와 해시를 꺼낸다.
 const hashPattern = /^scrypt\$([a-f0-9]{32})\$([a-f0-9]{128})$/;
 const verificationSecret = process.env.EMAIL_VERIFICATION_SECRET || randomBytes(32);
+// 인증 코드의 유효 시간은 10분이며, 아래의 재발송 대기 시간은 1분이다. 단위는 밀리초다.
 const codeLifetime = 10 * 60 * 1000;
 const resendDelay = 60 * 1000;
 
@@ -17,6 +20,7 @@ if (process.env.NODE_ENV === 'production' && (!process.env.EMAIL_VERIFICATION_SE
     throw new Error('EMAIL_VERIFICATION_SECRET must contain at least 32 characters in production.');
 }
 
+// 가입과 로그인에서 같은 이메일을 비교하도록 앞뒤 공백을 없애고 소문자로 맞춘다.
 function normalizeEmail(value) {
     return typeof value === 'string' ? value.trim().toLowerCase() : '';
 }
@@ -38,9 +42,12 @@ async function authenticate({ email, password }) {
     }
 
     const user = users.findByEmail(normalizeEmail(email));
+    // 계정이 없거나 저장 형식이 다르면 아래의 임시 값으로 계산한 뒤 로그인 실패 처리한다.
     const storedHash = user?.password_hash.match(hashPattern);
+    // 솔트는 가입 때 해시에 함께 사용한 임의 값이다. 같은 솔트로 계산해야 저장된 해시와 비교할 수 있다.
     const salt = Buffer.from(storedHash?.[1] ?? '0'.repeat(32), 'hex');
     const expected = Buffer.from(storedHash?.[2] ?? '0'.repeat(128), 'hex');
+    // 입력 비밀번호를 같은 조건으로 계산하는 과정이며 저장된 비밀번호를 복호화하는 것은 아니다.
     const actual = await deriveKey(password, salt, expected.length, scryptOptions);
 
     if (!timingSafeEqual(actual, expected) || !storedHash) {
@@ -58,12 +65,15 @@ async function issueVerification(body) {
 
     const now = Date.now();
     const previous = verifications.findByEmail(email);
+    // 이전 만료 시각에서 발급 시각을 역산해 1분 안에 연속으로 메일을 보내지 않도록 한다.
     if (previous && previous.expiresAt - codeLifetime + resendDelay > now) {
         return { status: 429, code: 'TOO_MANY_REQUESTS' };
     }
 
+    // 0으로 시작하는 코드도 여섯 자리가 유지되도록 문자열로 바꾸고 앞을 0으로 채운다.
     const code = String(randomInt(0, 1000000)).padStart(6, '0');
     const codeHash = codeHashFor(email, code);
+    // 인증에 사용할 해시와 만료 시각을 DB에 저장하고 실제 코드는 이메일로 전달한다.
     verifications.saveVerification({ email, codeHash, expiresAt: now + codeLifetime });
     try {
         await mail.sendVerificationCode(email, code);
@@ -88,11 +98,13 @@ function verifyEmail(body) {
     const now = Date.now();
     if (record.expiresAt <= now) return { status: 400, code: 'EMAIL_VERIFICATION_EXPIRED' };
     const codeHash = codeHashFor(email, code);
+    // DB의 해시와 입력 코드의 해시를 바이트 배열로 만들어 비교한다.
     const storedCode = Buffer.from(record.codeHash, 'hex');
     const submittedCode = Buffer.from(codeHash, 'hex');
     if (storedCode.length !== submittedCode.length || !timingSafeEqual(storedCode, submittedCode)) {
         return { status: 400, code: 'INVALID_VERIFICATION_CODE' };
     }
+    // 같은 코드를 다시 확인해도 처음 기록한 인증 완료 시각은 덮어쓰지 않는다.
     if (record.verifiedAt == null) {
         verifications.markVerified({ email, codeHash, verifiedAt: now });
     }
@@ -131,10 +143,12 @@ async function signup(body, verification) {
 
     const eligibility = signupEligibility(email, verification);
     if (eligibility.code) return eligibility;
+    // 회원마다 새 솔트를 만든 다음 비밀번호 해시와 함께 저장한다.
     const salt = randomBytes(16);
     const key = await deriveKey(password, salt, 64, scryptOptions);
     const passwordHash = ['scrypt', salt.toString('hex'), key.toString('hex')].join('$');
 
+    // 사용자 생성과 인증 기록 삭제를 한 묶음으로 처리해 중간에 실패하면 모두 취소한다.
     db.exec('BEGIN IMMEDIATE');
     try {
         // 해시 계산을 기다리는 사이 가입 상태가 바뀔 수 있어 저장 직전에 다시 확인한다.
@@ -149,6 +163,7 @@ async function signup(body, verification) {
         return { status: 201, user: { id, username, role: 'USER' } };
     } catch (error) {
         db.exec('ROLLBACK');
+        // 이메일, 아이디, 학번 중복으로 발생한 DB 오류를 화면이 이해할 수 있는 오류 이름으로 바꾼다.
         const duplicateCodes = {
             'UNIQUE constraint failed: users.email': 'EMAIL_ALREADY_EXISTS',
             'UNIQUE constraint failed: users.username': 'USERNAME_ALREADY_EXISTS',

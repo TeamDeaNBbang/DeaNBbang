@@ -10,7 +10,8 @@
   <script type="module" src="/js/detail.js"></script>
 </head>
 <body>
-  <header class="site-nav">
+  <!-- 여러 화면이 공유하는 상단 메뉴. 로그인 이름과 관리자 메뉴는 main-session.js가 계정 조회 후 표시한다. -->
+<header class="site-nav">
     <a href="/" class="Logo">대N</a>
     <nav aria-label="서비스 메뉴">
       <a href="/html/create.html" class="Write">글쓰기</a>
@@ -21,10 +22,12 @@
     </nav>
     <span id="session-status" class="visually-hidden" role="status"></span>
   </header>
-  <main class="detail-container">
+  <!-- 이 페이지의 주요 콘텐츠 영역이다. 아래의 id들은 화면 JS가 요소를 찾는 기준으로 사용한다. -->
+<main class="detail-container">
     <a href="/" class="detail-back">← 목록으로</a>
     <p id="detail-message" class="writing-status" role="status"></p>
-    <div id="post-detail" hidden>
+    <!-- 상세 정보를 불러오면 사진, 금액, 참가 현황과 행동 버튼을 표시한다. -->
+<div id="post-detail" hidden>
       <section class="detail-main">
         <div class="detail-gallery">
           <div class="detail-main-image">
@@ -72,7 +75,8 @@
         </div>
       </div>
       <p id="closed-notice" class="detail-notice" hidden>모집이 마감된 글은 수정하거나 삭제할 수 없어요.</p>
-      <form id="report-form" hidden>
+      <!-- 신고하기를 누를 때 열리는 입력 영역이며 취소하거나 접수하면 다시 숨긴다. -->
+<form id="report-form" hidden>
         <label for="report-reason">신고 사유</label>
         <textarea id="report-reason" name="reason" rows="4" maxlength="1000" required></textarea>
         <div class="page-actions">

@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="/css/community.css"><link rel="stylesheet" href="/css/auth.css">
 <script type="module" src="/js/main-session.js"></script><script type="module" src="/js/signup.js"></script>
 </head><body class="auth-page signup-page">
+<!-- 여러 화면이 공유하는 상단 메뉴. 로그인 이름과 관리자 메뉴는 main-session.js가 계정 조회 후 표시한다. -->
 <header class="site-header"><div class="header-inner">
   <a class="brand" href="/" aria-label="대N 홈">대N</a>
   <nav class="main-nav" aria-label="서비스 메뉴">
@@ -13,7 +14,8 @@
     <a id="my-page-link" href="/html/Mypage.html"  hidden>마이페이지</a>
     <a id="admin-link" href="/html/admin.html"  hidden>신고 관리</a>
   </nav>
-  <form class="header-search" action="/html/MainPage.html" role="search">
+  <!-- 검색어는 name=q로 전달한다. 메인 화면에서는 새 요청 없이 받은 목록을 검색한다. -->
+<form class="header-search" action="/html/MainPage.html" role="search">
     <label class="visually-hidden" for="header-search">공동구매 글 제목 검색</label>
     <input id="header-search" name="q" type="search" placeholder="공동구매 글을 검색해 보세요" autocomplete="off">
     <button aria-label="검색" type="submit"><svg class="icon" aria-hidden="true"><use href="/image/ui-icons.svg#search"></use></svg></button>
@@ -28,13 +30,15 @@
     <a href="/html/create.html" class="primary"><span>모집 글 작성</span></a>
   </div>
   <span id="session-status" class="visually-hidden" role="status"></span>
-</div></header><main class="auth-main">
+</div></header><!-- 이 페이지의 주요 콘텐츠 영역이다. 아래의 id들은 화면 JS가 요소를 찾는 기준으로 사용한다. -->
+<main class="auth-main">
   <div class="auth-landscape" aria-hidden="true"><span></span><span></span><span></span></div>
   <section class="auth-intro"><div class="auth-wordmark" aria-hidden="true"><span class="intro-sparkle"></span>대N<span class="intro-sparkle small"></span></div><h1>함께 사면, 부담은 가볍게</h1><p>학교 친구들과 필요한 물건을 함께 구매하고<br>비용을 나눠요!</p></section>
   <section class="auth-card signup-card" aria-label="회원가입">
     <nav class="auth-tabs" aria-label="계정 메뉴"><a data-auth-page="login" href="/html/login.html">로그인</a><a data-auth-page="signup" href="/html/signup.html" aria-current="page">회원가입</a></nav>
     <div class="auth-card-body"><p class="card-intro">우리 학교 공동구매, 함께 시작해요.<br><strong>이메일 인증 후 가입할 수 있어요.</strong></p>
-    <form id="signup-form" action="/api/auth/signup" method="post">
+    <!-- 이메일 인증과 계정 입력을 같은 폼에서 진행하며 가입 버튼은 인증 후 활성화한다. -->
+<form id="signup-form" action="/api/auth/signup" method="post">
       <section class="email-verification" aria-labelledby="verification-title"><div class="verification-heading"><h2 id="verification-title">학교 이메일 인증</h2><span id="verification-state" class="verification-state" aria-live="polite">이메일 인증이 필요해요</span></div>
         <div class="auth-field"><label for="signup-email">이메일 <span aria-hidden="true">*</span></label><div class="verification-input"><input id="signup-email" name="email" type="email" autocomplete="email" required placeholder="예) student@dsm.hs.kr"><button id="send-code" class="verification-button" type="button">인증 코드 받기</button></div></div>
         <div class="auth-field"><label for="signup-code">인증 코드</label><div class="verification-input"><input id="signup-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="6자리 인증 코드"><button id="verify-code" class="verification-button" type="button">코드 확인</button></div><p class="auth-help">받은 인증 코드를 10분 안에 입력해 주세요.</p></div>
@@ -48,4 +52,5 @@
     <p class="auth-bottom-link">이미 계정이 있나요? <a data-auth-page="login" href="/html/login.html">로그인하기</a></p>
     </div>
   </section>
-</main><footer class="site-footer auth-footer"><a class="brand" href="/">대N</a><span>함께 사면, 부담은 가볍게</span><small>TOGETHER IS BETTER.</small></footer></body></html>
+</main><!-- 페이지 하단의 서비스 이름과 공통 안내 영역이다. -->
+<footer class="site-footer auth-footer"><a class="brand" href="/">대N</a><span>함께 사면, 부담은 가볍게</span><small>TOGETHER IS BETTER.</small></footer></body></html>

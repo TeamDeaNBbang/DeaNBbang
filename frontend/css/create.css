@@ -6,6 +6,7 @@
 .create-title p { font-size: 13px; }
 
 .create-panel { padding: 25px; }
+/* 입력 폼과 작성 안내를 나란히 두고 작은 화면에서는 세로로 배치한다. */
 .create-layout { display: grid; grid-template-columns: minmax(0, 1fr) 285px; gap: 26px; align-items: start; }
 #create-form fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }
 .form-row { display: grid; grid-template-columns: 135px minmax(0, 1fr); gap: 20px; margin-bottom: 17px; }
@@ -19,11 +20,13 @@
 .field-help { margin: 6px 0 0; color: #939c8c; font-size: 10px; line-height: 1.7; }
 .character-count { margin: 3px 0 0; text-align: right; font-size: 10px; color: #939c8c; }
 .upload-zone { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 15px; min-height: 150px; padding: 18px; border: 1px dashed #d7dfd0; background: #fcfdf9; border-radius: 11px; }
+/* 사진을 끌어 놓을 때 JS가 drag-over 클래스를 붙여 놓을 위치를 알려 준다. */
 .upload-zone.drag-over { background: #eef6e2; border-color: #639153; }
 .upload-placeholder { text-align: center; flex: 1; min-width: 140px; color: #8b9581; }
 .upload-placeholder p { margin: 4px 0 0; font-size: 11px; }
 .upload-placeholder span { font-size: 10px; color: #a3ac98; }
 .upload-zone.has-photos .upload-placeholder { display: none; }
+/* object-fit: contain으로 원본 사진을 자르지 않고 전체가 보이도록 맞춘다. */
 .upload-preview { width: 100%; height: 230px; object-fit: contain; border-radius: 8px; background: #fff; }
 .image-select { display: inline-flex; align-items: center; gap: 7px; padding: 9px 13px; background: #f0f7e6; border-color: #dce9cb; color: #456d35; font-size: 11px; font-weight: 600; white-space: nowrap; }
 .image-select span { font-size: 19px; line-height: 1; font-weight: 400; }
@@ -32,6 +35,7 @@
 .image-list { display: flex; gap: 7px; flex-wrap: wrap; }
 .image-tile { width: 48px; height: 48px; position: relative; }
 .image-tile > button:first-child { width: 100%; height: 100%; padding: 2px; background: #fff; border: 1px solid #dee7d7; border-radius: 7px; overflow: hidden; }
+/* 사용자가 선택한 썸네일은 aria-pressed 상태를 기준으로 테두리를 구분한다. */
 .image-tile > button[aria-pressed=true] { border-color: #659d51; box-shadow: 0 0 0 1px #659d51; }
 .image-tile img { width: 100%; height: 100%; object-fit: contain; border-radius: 4px; display: block; }
 .image-remove { position: absolute; right: -4px; top: -5px; display: grid; place-items: center; width: 17px; height: 17px; padding: 0; border-radius: 50%; background: #fff; color: #7d8a72; font-size: 12px; line-height: 1; }

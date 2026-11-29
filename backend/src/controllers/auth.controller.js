@@ -5,6 +5,7 @@ const { sessionCookieName } = require('../config/session');
 
 // 계정 확인에 성공하면 새 세션 ID를 발급하고 userId를 저장한 뒤 응답한다.
 async function login(req, res) {
+    // req.body는 화면이 보낸 이메일과 비밀번호다. 서비스가 확인에 성공하면 사용자 정보를 반환한다.
     const user = await auth.authenticate(req.body ?? {});
     if (!user) {
         return res.status(401).json({ code: 'INVALID_CREDENTIALS' });
@@ -12,7 +13,9 @@ async function login(req, res) {
 
     const regenerate = promisify(req.session.regenerate.bind(req.session));
     await regenerate();
+    // 서버 세션에 사용자 ID를 기록한다. 이후 요청은 이 값으로 현재 로그인 계정을 찾는다.
     req.session.userId = user.id;
+    // 로그인 응답 전에 세션 저장을 기다려 바로 다음 화면에서도 로그인 상태를 읽을 수 있게 한다.
     await promisify(req.session.save.bind(req.session))();
 
     return res.json(user);
@@ -34,6 +37,7 @@ function getSessionStatus(req, res) {
     });
 }
 
+// 서비스의 상태 코드, 오류 이름, 사용자 정보를 공통 HTTP 응답 형식으로 바꾼다.
 function sendResult(res, { status, code, user }) {
     if (code) return res.status(status).json({ code });
     if (user) return res.status(status).json(user);
@@ -48,6 +52,7 @@ async function issueVerification(req, res) {
 async function verifyEmail(req, res) {
     const result = auth.verifyEmail(req.body ?? {});
     if (result.verification) {
+        // 이 브라우저에서 어떤 이메일의 인증을 완료했는지 세션에도 기록한다.
         req.session.emailVerification = result.verification;
         await promisify(req.session.save.bind(req.session))();
     }
@@ -58,6 +63,7 @@ async function verifyEmail(req, res) {
 async function signup(req, res) {
     const result = await auth.signup(req.body ?? {}, req.session.emailVerification);
     if (result.status === 201) {
+        // 가입에 사용한 인증 정보를 비워 다음 가입 요청에서 다시 사용하지 않게 한다.
         delete req.session.emailVerification;
         await promisify(req.session.save.bind(req.session))();
     }
