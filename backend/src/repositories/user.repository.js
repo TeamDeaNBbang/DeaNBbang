@@ -1,3 +1,4 @@
+// 사용자 저장소: SQL로 계정을 저장하거나 조회한다. 가입과 로그인 규칙은 서비스에서 처리한다.
 const db = require('../config/db');
 
 function findByUsername(username) {

@@ -1,3 +1,4 @@
+// 회원가입 화면: 인증 코드 요청과 확인을 거친 이메일에 대해서만 회원가입 버튼을 활성화한다.
 import { authPath, initializeAuthPage } from './auth-navigation.js';
 import { api } from './writing-api.js';
 
@@ -24,6 +25,7 @@ const errors = {
     VALIDATION_ERROR: '입력 내용을 확인해 주세요.',
 };
 
+// 입력한 이메일과 인증을 마친 이메일이 같을 때만 가입할 수 있도록 화면 상태를 맞춘다.
 function updateButtons() {
     sendButton.disabled = busy;
     verifyButton.disabled = busy;
@@ -33,6 +35,7 @@ function updateButtons() {
     badge.classList.toggle('verified', verifiedEmail === email.value);
 }
 
+// 코드 발송, 코드 확인, 회원가입에서 같은 요청/오류 표시 과정을 재사용한다.
 async function submit(path, body, onSuccess) {
     if (busy) return;
     busy = true;
@@ -51,6 +54,7 @@ async function submit(path, body, onSuccess) {
     }
 }
 
+// 이메일을 수정하면 이전 주소의 인증 완료 표시를 지운다.
 email.addEventListener('input', () => {
     verifiedEmail = null;
     statusMessage.textContent = '';

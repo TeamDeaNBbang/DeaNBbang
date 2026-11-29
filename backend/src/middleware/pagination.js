@@ -1,3 +1,4 @@
+// 목록의 page와 size를 읽고 검사한다. 기본은 0페이지, 20개이며 한 번에 최대 100개를 조회한다.
 function readPageNumber(value, defaultValue) {
     if (value === undefined) return defaultValue;
     if (typeof value !== 'string' || !/^\d+$/.test(value)) return NaN;

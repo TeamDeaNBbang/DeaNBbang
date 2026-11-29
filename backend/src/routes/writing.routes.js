@@ -1,3 +1,4 @@
+// 게시글 API 주소를 연결한다. 조회 외에 작성, 수정, 참가, 신고 등에는 로그인 확인을 먼저 거친다.
 const express = require('express');
 const {
     listWritings, getWritingDetail, postWriting, patchWriting, postWritingPhoto, postWritingJoin, postWritingLeave,

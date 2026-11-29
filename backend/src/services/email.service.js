@@ -1,3 +1,4 @@
+// 메일 서비스: 설정에 따라 Brevo HTTPS API 또는 SMTP로 인증 코드와 삭제 사유를 발송한다.
 const nodemailer = require('nodemailer');
 
 function createTransport() {
@@ -19,6 +20,7 @@ function createTransport() {
     });
 }
 
+// 메일 제공자 설정에 맞춰 발송한다. Brevo는 HTTPS API 응답으로 접수 성공을 확인한다.
 async function sendMail({ to, subject, text }) {
     const provider = process.env.MAIL_PROVIDER || 'smtp';
     if (provider === 'smtp') {

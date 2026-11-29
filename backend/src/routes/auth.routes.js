@@ -1,3 +1,4 @@
+// 인증 API 주소와 컨트롤러를 연결한다. /me는 계정 정보, /session은 세션의 로그인 여부를 반환한다.
 const { Router } = require('express');
 const { rateLimit } = require('express-rate-limit');
 const auth = require('../controllers/auth.controller');

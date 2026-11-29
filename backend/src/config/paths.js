@@ -1,3 +1,4 @@
+// DB와 업로드 사진의 저장 위치를 정한다. 운영에서는 Railway 볼륨 경로를 사용한다.
 const path = require('node:path');
 const { mkdirSync } = require('node:fs');
 

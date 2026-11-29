@@ -1,3 +1,4 @@
+// 관리자 컨트롤러: 신고 조회 조건과 삭제 사유를 서비스에 전달하고 결과를 응답한다.
 const db = require('../config/db');
 const { listPending } = require('../repositories/report.repository');
 const admin = require('../services/admin.service');

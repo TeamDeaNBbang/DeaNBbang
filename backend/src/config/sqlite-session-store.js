@@ -1,3 +1,4 @@
+// 운영용 세션 저장소: 세션을 SQLite 파일에 저장해 서버 재시작 후에도 읽을 수 있게 한다.
 const session = require('express-session');
 const { DatabaseSync } = require('node:sqlite');
 

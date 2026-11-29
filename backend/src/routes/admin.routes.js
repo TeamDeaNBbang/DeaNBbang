@@ -1,3 +1,4 @@
+// 관리자 API는 로그인 여부와 ADMIN 권한을 확인한 뒤 신고 조회와 게시글 삭제를 실행한다.
 const { Router, json } = require('express');
 const requireLogin = require('../middleware/requireLogin');
 const requireAdmin = require('../middleware/requireAdmin');

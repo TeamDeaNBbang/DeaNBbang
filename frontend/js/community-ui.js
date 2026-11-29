@@ -1,5 +1,7 @@
+// 공통 화면 구성: 서버에서 받은 글을 카드로 만들고 모집 상태, 참가 인원, 날짜를 표시한다.
 import { won, writingPath } from './writing-api.js';
 
+// 문자열을 HTML 코드로 해석하지 않고 요소의 글자로 넣는 공통 생성 함수다.
 export function text(tag, value, className) {
     const node = document.createElement(tag);
     node.textContent = value ?? '';
@@ -7,6 +9,7 @@ export function text(tag, value, className) {
     return node;
 }
 
+// 남은 인원으로 모집 표시를 정한다. 정원 달성과 작성자의 모집 마감은 서로 다른 상태다.
 export function recruitment(writing) {
     if (writing.recruitmentStatus === 'CLOSED') return { type: 'closed', label: '모집 마감' };
     if (!Number.isInteger(writing.targetCount) || writing.targetCount <= 0 || !Number.isInteger(writing.participantCount) || writing.participantCount < 0) {
@@ -26,6 +29,7 @@ export function participantLabel(writing) {
     return (writing.participantCount ?? 0) + (writing.targetCount ? ' / ' + writing.targetCount : '') + '명';
 }
 
+// 목록 응답만으로 카드의 제목, 설명, 목표 인원 기준 예상 금액과 참가 현황을 그린다.
 export function renderCards(container, writings) {
     container.replaceChildren();
     for (const writing of writings) {

@@ -1,3 +1,4 @@
+// 게시글 서비스: 작성자, 모집 상태, 참가 정원 등을 확인한 뒤 저장소 함수를 호출한다.
 const db = require('../config/db');
 const { findById: findUserById } = require('../repositories/user.repository');
 const { runInTransaction } = require('../../db/transaction');
@@ -22,6 +23,7 @@ function hasPurchaseLimits(writing) {
     return writing.totalPrice > 0 && writing.targetCount >= 2;
 }
 
+// 총금액을 현재 인원 또는 목표 인원으로 나누고, 소수 금액은 올림해서 1인당 금액을 만든다.
 function withEstimatedPrices(writing) {
     const valid = hasPurchaseLimits(writing);
     return {
@@ -33,6 +35,7 @@ function withEstimatedPrices(writing) {
     };
 }
 
+// 상세 응답에는 금액 계산 결과와 현재 사용자의 참가 여부를 함께 넣는다.
 function withWritingDetails(writing, userId) {
     return {
         ...withEstimatedPrices(writing),
@@ -77,6 +80,7 @@ function validatePurchase(body, values, errors) {
     values.targetCount = targetCount;
 }
 
+// 작성과 수정에서 함께 쓰는 입력 검사다. 수정 요청은 허용된 항목만 변경할 수 있다.
 function validateWriting(body, isPatch) {
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
         return { code: 'VALIDATION_ERROR', fieldErrors: { body: 'JSON 객체를 보내 주세요.' } };
@@ -159,6 +163,7 @@ function updateWriting({ writingId, author_id, body }) {
     return { writing: withWritingDetails(writing, author_id) };
 }
 
+// 모집 마감은 작성자가 직접 처리한다. 마감한 글은 이후 작성자 수정/삭제가 제한된다.
 function closeWriting(writingId, userId) {
     return runInTransaction(db, () => {
         const writing = findWritingById(db, writingId);
@@ -169,6 +174,7 @@ function closeWriting(writingId, userId) {
     });
 }
 
+// 정원 확인과 참가자 추가를 같은 트랜잭션에서 처리해 동시에 참가해도 정원을 넘기지 않게 한다.
 function joinWriting(writingId, userId) {
     return runInTransaction(db, () => {
         const writing = findWritingById(db, writingId);
@@ -184,6 +190,7 @@ function joinWriting(writingId, userId) {
     });
 }
 
+// 참가를 취소한다. 작성자는 기본 참가자이므로 자신의 글에서 탈퇴할 수 없다.
 function leaveWriting(writingId, userId) {
     return runInTransaction(db, () => {
         const writing = findWritingById(db, writingId);
@@ -196,6 +203,7 @@ function leaveWriting(writingId, userId) {
     });
 }
 
+// 작성자와 모집 상태를 확인한 뒤 삭제 표시를 남겨 일반 조회에서 제외한다.
 function deleteWriting(writingId, userId) {
     const writing = findWritingById(db, writingId);
     if (!writing) return { code: 'POST_NOT_FOUND' };
@@ -205,6 +213,7 @@ function deleteWriting(writingId, userId) {
     return {};
 }
 
+// 존재하는 글에 신고 사유를 저장하며, 같은 사용자의 같은 글 신고는 중복으로 받지 않는다.
 function reportWriting(writingId, reporterId, body) {
     const reason = typeof body?.reason === 'string' ? body.reason.trim() : '';
     if (!reason || reason.length > 1000) {
@@ -217,6 +226,7 @@ function reportWriting(writingId, reporterId, body) {
     return { code: 'ALREADY_REPORTED' };
 }
 
+// 목록 표시 정보와 총 개수를 함께 반환한다. 화면이 글마다 상세 API를 다시 부를 필요가 없다.
 function getMainWritings(page, size) {
     const offset = page * size;
     const items = findMainWritings(db, { size, offset }).map(withEstimatedPrices);
@@ -230,6 +240,7 @@ function getMyPage(userId) {
     return { user, ...getMyWritings(userId) };
 }
 
+// 내가 작성한 글과 참가한 글에 금액/인원 정보를 붙여 한 번의 마이페이지 요청으로 표시한다.
 function getMyWritings(userId) {
     return {
         written: findWrittenByUser(db, userId).map(withEstimatedPrices),

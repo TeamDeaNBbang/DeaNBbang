@@ -1,3 +1,4 @@
+// 모집 글 작성/수정 화면: 사진 선택, 예상 금액 계산, 입력 정보 전송을 처리한다.
 import { api, viewer, writingPath } from './writing-api.js';
 import { text } from './community-ui.js';
 import { authPath } from './auth-navigation.js';
@@ -16,6 +17,7 @@ let original;
 let pending = false;
 get('deadline-date').min = today;
 
+// 선택한 사진을 서버 전송 전에 미리 보여 준다. 첫 번째 사진이 대표 사진이다.
 function renderPhotos() {
     selectedPhoto = Math.max(0, Math.min(selectedPhoto, photos.length - 1));
     const current = photos[selectedPhoto];
@@ -57,6 +59,7 @@ function renderPhotos() {
     }
 }
 
+// 사진은 최대 5장까지 받으며, 미리보기용 임시 주소를 만들어 선택 목록에 넣는다.
 function selectFiles(files) {
     if (pending || fields.disabled || !files.length) return;
     get('image-error').textContent = '';
@@ -76,6 +79,7 @@ get('upload-zone').addEventListener('dragover', event => { event.preventDefault(
 get('upload-zone').addEventListener('dragleave', () => get('upload-zone').classList.remove('drag-over'));
 get('upload-zone').addEventListener('drop', event => { event.preventDefault(); get('upload-zone').classList.remove('drag-over'); selectFiles([...event.dataTransfer.files]); });
 
+// 총금액을 작성자 포함 목표 인원으로 나눈 올림 금액을 입력 중에 미리 보여 준다.
 function updateEstimate() {
     const total = get('total-price').valueAsNumber;
     const count = get('target-count').valueAsNumber;
@@ -90,6 +94,7 @@ get('deadline-date').addEventListener('input', () => {
 });
 get('cancel-link').addEventListener('click', event => { if (pending) event.preventDefault(); });
 
+// 작성 화면에 들어올 때 로그인부터 확인한다. 수정 모드라면 기존 글을 채우고 변경 불가 항목은 잠근다.
 async function initialize() {
     renderPhotos();
     const user = await viewer();
@@ -117,6 +122,7 @@ async function initialize() {
     submit.disabled = false;
 }
 
+// 사진을 한 장씩 업로드한 주소들을 글 정보와 함께 저장한다. 수정은 PATCH, 새 작성은 POST를 사용한다.
 form.addEventListener('submit', async event => {
     event.preventDefault();
     if (pending || submit.disabled) return;
@@ -146,6 +152,7 @@ form.addEventListener('submit', async event => {
     try {
         const urls = [];
         for (const photo of photos) {
+            // 이미 업로드에 성공한 사진은 재시도할 때 다시 전송하지 않는다.
             if (!photo.uploadedUrl) {
                 const upload = new FormData();
                 upload.set('photo', photo.file);

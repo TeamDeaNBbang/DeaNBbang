@@ -1,3 +1,4 @@
+// 공통 오류 처리: 잘못된 JSON, 본문 크기 초과, 예상하지 못한 서버 오류를 JSON 응답으로 통일한다.
 function errorHandler(error, req, res, next) {
     if (res.headersSent) return next(error);
     if (error.type === 'entity.parse.failed') {

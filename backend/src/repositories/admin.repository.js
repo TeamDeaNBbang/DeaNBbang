@@ -1,5 +1,7 @@
+// 관리자 저장소: 글별 신고를 묶어 조회하고, 글 삭제와 삭제 안내 메일 예약을 한 번에 저장한다.
 const { runInTransaction } = require('../../db/transaction');
 
+// 먼저 글별 신고 수와 최근 신고 시각을 구하고, 그 글들에 달린 신고 사유를 묶는다.
 function findReportedWritings(db, { size, offset }) {
     const items = db.prepare(`
         SELECT w.id AS writingId, w.title, w.content, w.photo_url AS photoUrl,
@@ -43,6 +45,7 @@ function countReportedWritings(db) {
     `).get().count;
 }
 
+// 삭제 표시와 안내 메일 예약을 함께 저장해 삭제만 되고 메일 예약이 빠지는 일을 막는다.
 function deleteWritingAndQueueNotice(db, { writingId, adminId, reason }) {
     return runInTransaction(db, () => {
         const writing = db.prepare(`

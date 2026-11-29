@@ -1,3 +1,4 @@
+// 관리자 서비스: 신고 목록을 만들고 삭제 사유를 확인한 뒤 삭제와 메일 예약을 요청한다.
 const db = require('../config/db');
 const { runInTransaction } = require('../../db/transaction');
 const { findReportedWritings, countReportedWritings, deleteWritingAndQueueNotice } = require('../repositories/admin.repository');

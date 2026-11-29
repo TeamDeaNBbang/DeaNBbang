@@ -1,3 +1,4 @@
+// 삭제 메일 작업자: DB의 대기 작업을 가져와 보내고, 실패한 작업은 나중에 다시 시도하도록 예약한다.
 const notifications = require('../repositories/notification.repository');
 const mail = require('./email.service');
 let running = false;

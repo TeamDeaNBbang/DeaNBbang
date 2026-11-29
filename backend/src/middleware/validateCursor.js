@@ -1,3 +1,4 @@
+// 커서 목록 검사: before보다 작은 신고 번호를 다음 목록의 조회 기준으로 사용한다.
 function validateCursor(req, res, next) {
     const value = req.query.before;
     const before = value === undefined ? Number.MAX_SAFE_INTEGER : Number(value);

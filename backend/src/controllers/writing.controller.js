@@ -1,3 +1,4 @@
+// 게시글 컨트롤러: 요청의 글 번호를 읽고 서비스 결과를 상태 코드와 JSON 응답으로 바꾼다.
 const {
     getWritings, getWriting, addWriting, updateWriting, joinWriting, leaveWriting, deleteWriting, reportWriting,
     getMyWritings, closeWriting, getMainWritings, getMyPage
@@ -34,6 +35,7 @@ function requireWritingLogin(req, res, next) {
     return next();
 }
 
+// 주소의 writingId 또는 요청 본문의 writingId를 검사해 res.locals에 전달한다.
 function readWritingId(req, res, next) {
     const rawId = req.params.writingId;
     const writingId = rawId === undefined ? req.body?.writingId : Number(rawId);
@@ -121,6 +123,7 @@ function postWritingReport(req, res) {
     return res.status(201).json(result);
 }
 
+// 업로드 본문을 FormData로 해석해 사진 한 장을 저장 서비스에 전달한다.
 async function postWritingPhoto(req, res) {
     let form;
     try {
