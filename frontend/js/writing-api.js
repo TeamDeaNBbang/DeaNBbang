@@ -35,6 +35,18 @@ export function viewer() {
     return viewerRequest;
 }
 
+export async function allPages(path) {
+    const items = [];
+    let page = 0;
+    let response;
+    do {
+        response = await api(path + '?page=' + page++ + '&size=100');
+        items.push(...response.items);
+        if (response.hasNext && !response.items.length) throw new Error('목록을 다시 불러와 주세요.');
+    } while (response.hasNext);
+    return items;
+}
+
 export function writingPath(id) {
     return '/html/detail.html?id=' + encodeURIComponent(id);
 }

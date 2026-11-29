@@ -1,7 +1,7 @@
 const express = require('express');
 const {
     listWritings, getWritingDetail, postWriting, patchWriting, postWritingPhoto, postWritingJoin, postWritingLeave,
-    requireWritingLogin, readWritingId, writingBodyError, deleteWritingByOwner, postWritingReport, getMyWritingList,
+    requireWritingLogin, readWritingId, deleteWritingByOwner, postWritingReport, getMyWritingList,
     postWritingClose
 } = require('../controllers/writing.controller');
 const { writingPhotoDir } = require('../services/writing-photo.service');
@@ -24,6 +24,5 @@ router.get('/me', requireWritingLogin, getMyWritingList);
 router.get('/:writingId', readWritingId, getWritingDetail);
 router.patch('/:writingId', requireWritingLogin, readWritingId, express.json(), patchWriting);
 router.delete('/:writingId', requireWritingLogin, readWritingId, deleteWritingByOwner);
-router.use(writingBodyError);
 
 module.exports = router;

@@ -1,4 +1,4 @@
-import { api, writingPath } from './writing-api.js';
+import { api, allPages, writingPath } from './writing-api.js';
 import { dateLabel, text } from './community-ui.js';
 
 const get = id => document.getElementById(id);
@@ -30,9 +30,8 @@ function renderDetails(report) {
     photo.alt = '';
     const summary = document.createElement('div');
     summary.append(text('h3', report.title), text('p', '작성자 ' + report.authorName, 'profile-meta'), text('p', report.content, 'reported-content'));
-    const link = text('a', '', 'post-detail-link');
+    const link = text('a', '게시글 상세 보기', 'post-detail-link');
     link.href = writingPath(report.writingId);
-    link.append(document.createTextNode('게시글 상세 보기'));
     summary.append(link);
     container.append(photo, summary);
     get('opinion-count').textContent = '(총 ' + report.reportCount + '건)';
@@ -94,16 +93,7 @@ async function loadReports() {
     get('status').classList.remove('error-box');
     get('status').textContent = '신고 목록을 불러오고 있어요.';
     try {
-        const items = [];
-        let nextPage = 0;
-        let response;
-        do {
-            response = await api('/api/admin/accuse?page=' + nextPage + '&size=100');
-            items.push(...response.items);
-            if (response.hasNext && !response.items.length) throw new Error('목록을 다시 불러와 주세요.');
-            nextPage++;
-        } while (response.hasNext);
-        reports = items;
+        reports = await allPages('/api/admin/accuse');
         loaded = true;
         const previousReason = get('report-reason-filter').value;
         const options = [new Option('전체 사유', 'all')];

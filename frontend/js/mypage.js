@@ -1,5 +1,5 @@
 import { api, won, writingPath } from './writing-api.js';
-import { allWritings, badge, dateLabel, participantLabel, text } from './community-ui.js';
+import { badge, dateLabel, participantLabel, text } from './community-ui.js';
 
 const get = id => document.getElementById(id);
 let data;
@@ -44,26 +44,18 @@ function render() {
         title.append(titleLink, badge(post));
         const metadata = text('div', '', 'personal-metadata');
         if (post.createdAt) {
-            const created = text('span', '');
-            created.append(document.createTextNode(dateLabel(post.createdAt)));
-            metadata.append(created);
+            metadata.append(text('span', dateLabel(post.createdAt)));
         }
-        const people = text('span', '');
-        people.append(document.createTextNode('현재 ' + participantLabel(post)));
-        const price = text('span', '');
-        price.append(document.createTextNode('1인 예상 ' + won(post.expectedPricePerPerson)));
-        metadata.append(people, price);
+        metadata.append(text('span', '현재 ' + participantLabel(post)), text('span', '1인 예상 ' + won(post.expectedPricePerPerson)));
         info.append(title, text('p', post.content || '함께하는 학교 공동구매'), metadata);
         const actions = text('div', '', 'row-actions');
         const canEdit = selected === 'written' && post.recruitmentStatus !== 'CLOSED';
-        const edit = text('a', '');
+        const edit = text('a', canEdit ? '수정' : '상세 보기');
         edit.href = canEdit ? '/html/create.html?edit=' + post.id : writingPath(post.id);
-        edit.append(document.createTextNode(canEdit ? '수정' : '상세 보기'));
         actions.append(edit);
         if (canEdit) {
-            const remove = text('button', '', 'danger');
+            const remove = text('button', '삭제', 'danger');
             remove.type = 'button';
-            remove.append(document.createTextNode('삭제'));
             remove.addEventListener('click', () => deletePost(post, remove));
             actions.append(remove);
         }
@@ -73,19 +65,7 @@ function render() {
 }
 
 async function load() {
-    const response = await api('/api/other/mypage');
-    const publicPosts = await allWritings();
-    const metadata = new Map(publicPosts.map(post => [post.id, post]));
-    const posts = new Map();
-    await Promise.all([...response.written, ...response.joined].map(async post => {
-        if (!posts.has(post.id)) posts.set(post.id, api('/api/writing/' + post.id).then(detail => ({ ...metadata.get(post.id), ...post, ...detail })).catch(error => {
-            if (error.status === 404) return null;
-            throw error;
-        }));
-        await posts.get(post.id);
-    }));
-    data = { user: response.user };
-    for (const category of ['written', 'joined']) data[category] = (await Promise.all(response[category].map(post => posts.get(post.id)))).filter(Boolean);
+    data = await api('/api/other/mypage');
     get('my-dashboard').hidden = false;
     render();
 }

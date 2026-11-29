@@ -16,6 +16,5 @@ router.get('/accuse', admin.listAccusedWritings);
 router.get('/reports', validateCursor, admin.listReports);
 router.delete('/writing/:writingId', readWritingId, admin.deleteWriting);
 router.delete('/:writingId', readWritingId, admin.deleteAccusedWriting);
-router.use(admin.handleError);
 
 module.exports = router;

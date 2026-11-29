@@ -1,4 +1,5 @@
 import { authPath, initializeAuthPage } from './auth-navigation.js';
+import { api } from './writing-api.js';
 
 const returnTo = initializeAuthPage();
 const form = document.querySelector('#signup-form');
@@ -39,20 +40,10 @@ async function submit(path, body, onSuccess) {
     statusMessage.textContent = '';
     statusMessage.dataset.kind = '';
     try {
-        const response = await fetch('/api/auth/' + path, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body),
-        });
-        if (response.ok) {
-            onSuccess();
-            return;
-        }
-        const { code } = await response.json().catch(() => ({}));
-        statusMessage.textContent = errors[code] ?? '요청에 실패했어요.';
-        statusMessage.dataset.kind = 'error';
-    } catch {
-        statusMessage.textContent = '서버에 연결할 수 없어요.';
+        await api('/api/auth/' + path, 'POST', body);
+        onSuccess();
+    } catch (error) {
+        statusMessage.textContent = errors[error.code] ?? error.message;
         statusMessage.dataset.kind = 'error';
     } finally {
         busy = false;
